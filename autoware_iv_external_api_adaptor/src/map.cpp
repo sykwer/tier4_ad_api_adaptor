@@ -30,16 +30,19 @@ Map::Map(const rclcpp::NodeOptions & options) : Node("external_api_map", options
   cli_lanelet_xml_ = proxy.create_client<tier4_external_api_msgs::srv::GetTextFile>(
     "/api/autoware/get/map/lanelet/xml", rmw_qos_profile_services_default);
 
-  pub_map_info_ = create_publisher<tier4_external_api_msgs::msg::MapHash>(
+  pub_map_info_ = this->create_publisher<tier4_external_api_msgs::msg::MapHash>(
     "/api/external/get/map/info/hash", rclcpp::QoS(1).transient_local());
-  sub_map_info_ = create_subscription<tier4_external_api_msgs::msg::MapHash>(
+  sub_map_info_ = this->create_subscription<tier4_external_api_msgs::msg::MapHash>(
     "/api/autoware/get/map/info/hash", rclcpp::QoS(1).transient_local(),
     std::bind(&Map::getMapHash, this, _1));
 }
 
-void Map::getMapHash(const tier4_external_api_msgs::msg::MapHash::SharedPtr message)
+void Map::getMapHash(
+  const agnocast::ipc_shared_ptr<const tier4_external_api_msgs::msg::MapHash> & message)
 {
-  pub_map_info_->publish(*message);
+  auto loaned = pub_map_info_->borrow_loaned_message();
+  *loaned = *message;
+  pub_map_info_->publish(std::move(loaned));
 }
 
 void Map::getLaneletXml(

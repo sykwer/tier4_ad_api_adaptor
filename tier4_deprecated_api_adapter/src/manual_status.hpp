@@ -15,6 +15,7 @@
 #ifndef MANUAL_STATUS_HPP_
 #define MANUAL_STATUS_HPP_
 
+#include <agnocast/agnocast.hpp>
 #include <rclcpp/rclcpp.hpp>
 
 #include <autoware_adapi_v1_msgs/msg/pedals_command.hpp>
@@ -33,27 +34,27 @@ using InternalPedals = autoware_adapi_v1_msgs::msg::PedalsCommand;
 using InternalSteering = autoware_adapi_v1_msgs::msg::SteeringCommand;
 using InternalControl = autoware_control_msgs::msg::Control;
 
-class ManualStatus : public rclcpp::Node
+class ManualStatus : public agnocast::Node
 {
 public:
   explicit ManualStatus(const rclcpp::NodeOptions & options);
 
 private:
   // Status input.
-  rclcpp::Subscription<InternalControl>::SharedPtr sub_control_command_;
-  rclcpp::Subscription<InternalPedals>::SharedPtr sub_selected_pedals_;
-  rclcpp::Subscription<InternalSteering>::SharedPtr sub_selected_steering_;
+  agnocast::Subscription<InternalControl>::SharedPtr sub_control_command_;
+  agnocast::Subscription<InternalPedals>::SharedPtr sub_selected_pedals_;
+  agnocast::Subscription<InternalSteering>::SharedPtr sub_selected_steering_;
   float steering_tire_angle_ = 0.0f;
   float steering_tire_velocity_ = 0.0f;
 
   // Status output.
-  rclcpp::Publisher<ExternalVehicleCommand>::SharedPtr pub_vehicle_;  // velocity and accel
-  rclcpp::Publisher<ExternalControlCommand>::SharedPtr pub_control_;  // steering and pedals
+  agnocast::Publisher<ExternalVehicleCommand>::SharedPtr pub_vehicle_;  // velocity and accel
+  agnocast::Publisher<ExternalControlCommand>::SharedPtr pub_control_;  // steering and pedals
 
   // Callbacks.
-  void relay_control_command(const InternalControl & msg);
-  void relay_pedals(const InternalPedals & msg);
-  void relay_steering(const InternalSteering & msg);
+  void relay_control_command(const agnocast::ipc_shared_ptr<const InternalControl> & msg);
+  void relay_pedals(const agnocast::ipc_shared_ptr<const InternalPedals> & msg);
+  void relay_steering(const agnocast::ipc_shared_ptr<const InternalSteering> & msg);
 };
 
 }  // namespace tier4_deprecated_api_adapter

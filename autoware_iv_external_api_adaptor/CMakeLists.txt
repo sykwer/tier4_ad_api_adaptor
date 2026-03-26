@@ -4,6 +4,9 @@ project(autoware_iv_external_api_adaptor)
 find_package(autoware_cmake REQUIRED)
 autoware_package()
 
+find_package(agnocastlib REQUIRED)
+find_package(agnocast_components REQUIRED)
+
 ament_auto_add_library(${PROJECT_NAME} SHARED
   src/calibration_status.cpp
   src/cpu_usage.cpp
@@ -28,28 +31,130 @@ ament_auto_add_library(${PROJECT_NAME} SHARED
   src/version.cpp
 )
 
-rclcpp_components_register_nodes(${PROJECT_NAME}
-  "external_api::CalibrationStatus"
-  "external_api::CpuUsage"
-  "external_api::Diagnostics"
-  "external_api::Door"
-  "external_api::Emergency"
-  "external_api::Engage"
-  "external_api::FailSafeState"
-  "external_api::InitialPose"
-  "external_api::LocalizationScore"
-  "external_api::Map"
-  "external_api::MetadataPackages"
-  "external_api::Operator"
-  "external_api::RosbagLoggingMode"
-  "external_api::Route"
-  "external_api::RTCController"
-  "external_api::Service"
-  "external_api::Start"
-  "external_api::SystemMonitor"
-  "external_api::VehicleStatus"
-  "external_api::Velocity"
-  "external_api::Version"
+agnocast_components_register_node(${PROJECT_NAME}
+  PLUGIN "external_api::CalibrationStatus"
+  EXECUTABLE calibration_status_node
+  EXECUTOR AgnocastOnlyCallbackIsolatedExecutor
+)
+
+agnocast_components_register_node(${PROJECT_NAME}
+  PLUGIN "external_api::CpuUsage"
+  EXECUTABLE cpu_usage_node
+  EXECUTOR AgnocastOnlyCallbackIsolatedExecutor
+)
+
+agnocast_components_register_node(${PROJECT_NAME}
+  PLUGIN "external_api::Diagnostics"
+  EXECUTABLE diagnostics_node
+  EXECUTOR AgnocastOnlyCallbackIsolatedExecutor
+)
+
+agnocast_components_register_node(${PROJECT_NAME}
+  PLUGIN "external_api::Door"
+  EXECUTABLE door_node
+  EXECUTOR AgnocastOnlyCallbackIsolatedExecutor
+)
+
+agnocast_components_register_node(${PROJECT_NAME}
+  PLUGIN "external_api::Emergency"
+  EXECUTABLE emergency_node
+  EXECUTOR AgnocastOnlyCallbackIsolatedExecutor
+)
+
+agnocast_components_register_node(${PROJECT_NAME}
+  PLUGIN "external_api::Engage"
+  EXECUTABLE engage_node
+  EXECUTOR AgnocastOnlyCallbackIsolatedExecutor
+)
+
+agnocast_components_register_node(${PROJECT_NAME}
+  PLUGIN "external_api::FailSafeState"
+  EXECUTABLE fail_safe_state_node
+  EXECUTOR AgnocastOnlyCallbackIsolatedExecutor
+)
+
+agnocast_components_register_node(${PROJECT_NAME}
+  PLUGIN "external_api::InitialPose"
+  EXECUTABLE initial_pose_node
+  EXECUTOR AgnocastOnlyCallbackIsolatedExecutor
+)
+
+agnocast_components_register_node(${PROJECT_NAME}
+  PLUGIN "external_api::LocalizationScore"
+  EXECUTABLE localization_score_node
+  EXECUTOR AgnocastOnlyCallbackIsolatedExecutor
+)
+
+agnocast_components_register_node(${PROJECT_NAME}
+  PLUGIN "external_api::Map"
+  EXECUTABLE map_node
+  EXECUTOR AgnocastOnlyCallbackIsolatedExecutor
+)
+
+agnocast_components_register_node(${PROJECT_NAME}
+  PLUGIN "external_api::MetadataPackages"
+  EXECUTABLE metadata_packages_node
+  EXECUTOR AgnocastOnlyCallbackIsolatedExecutor
+)
+
+agnocast_components_register_node(${PROJECT_NAME}
+  PLUGIN "external_api::Operator"
+  EXECUTABLE operator_node
+  EXECUTOR AgnocastOnlyCallbackIsolatedExecutor
+)
+
+agnocast_components_register_node(${PROJECT_NAME}
+  PLUGIN "external_api::RosbagLoggingMode"
+  EXECUTABLE rosbag_logging_mode_node
+  EXECUTOR AgnocastOnlyCallbackIsolatedExecutor
+)
+
+agnocast_components_register_node(${PROJECT_NAME}
+  PLUGIN "external_api::Route"
+  EXECUTABLE route_node
+  EXECUTOR AgnocastOnlyCallbackIsolatedExecutor
+)
+
+agnocast_components_register_node(${PROJECT_NAME}
+  PLUGIN "external_api::RTCController"
+  EXECUTABLE rtc_controller_node
+  EXECUTOR AgnocastOnlyCallbackIsolatedExecutor
+)
+
+agnocast_components_register_node(${PROJECT_NAME}
+  PLUGIN "external_api::Service"
+  EXECUTABLE service_node
+  EXECUTOR AgnocastOnlyCallbackIsolatedExecutor
+)
+
+agnocast_components_register_node(${PROJECT_NAME}
+  PLUGIN "external_api::Start"
+  EXECUTABLE start_node
+  EXECUTOR AgnocastOnlyCallbackIsolatedExecutor
+)
+
+agnocast_components_register_node(${PROJECT_NAME}
+  PLUGIN "external_api::SystemMonitor"
+  EXECUTABLE system_monitor_node
+  EXECUTOR AgnocastOnlyCallbackIsolatedExecutor
+)
+
+agnocast_components_register_node(${PROJECT_NAME}
+  PLUGIN "external_api::VehicleStatus"
+  EXECUTABLE vehicle_status_node
+  EXECUTOR AgnocastOnlyCallbackIsolatedExecutor
+)
+
+agnocast_components_register_node(${PROJECT_NAME}
+  PLUGIN "external_api::Velocity"
+  EXECUTABLE velocity_node
+  EXECUTOR AgnocastOnlyCallbackIsolatedExecutor
+)
+
+agnocast_components_register_node(${PROJECT_NAME}
+  PLUGIN "external_api::Version"
+  EXECUTABLE version_node
+  EXECUTOR AgnocastOnlyCallbackIsolatedExecutor
 )
 
 ament_auto_package(INSTALL_TO_SHARE launch)

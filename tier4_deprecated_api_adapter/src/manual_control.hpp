@@ -15,6 +15,7 @@
 #ifndef MANUAL_CONTROL_HPP_
 #define MANUAL_CONTROL_HPP_
 
+#include <agnocast/agnocast.hpp>
 #include <rclcpp/rclcpp.hpp>
 
 #include <autoware_adapi_v1_msgs/msg/manual_operator_heartbeat.hpp>
@@ -43,31 +44,31 @@ using InternalGear = autoware_vehicle_msgs::msg::GearCommand;
 using InternalTurnIndicators = autoware_vehicle_msgs::msg::TurnIndicatorsCommand;
 using InternalHazardLights = autoware_vehicle_msgs::msg::HazardLightsCommand;
 
-class ManualControl : public rclcpp::Node
+class ManualControl : public agnocast::Node
 {
 public:
   explicit ManualControl(const rclcpp::NodeOptions & options);
 
 private:
   // Command input.
-  rclcpp::Subscription<ExternalHeartbeat>::SharedPtr sub_heartbeat_;
-  rclcpp::Subscription<ExternalControl>::SharedPtr sub_control_;
-  rclcpp::Subscription<ExternalGear>::SharedPtr sub_gear_;
-  rclcpp::Subscription<ExternalTurnSignal>::SharedPtr sub_turn_signal_;
+  agnocast::Subscription<ExternalHeartbeat>::SharedPtr sub_heartbeat_;
+  agnocast::Subscription<ExternalControl>::SharedPtr sub_control_;
+  agnocast::Subscription<ExternalGear>::SharedPtr sub_gear_;
+  agnocast::Subscription<ExternalTurnSignal>::SharedPtr sub_turn_signal_;
 
   // Command output.
-  rclcpp::Publisher<InternalHeartbeat>::SharedPtr pub_heartbeat_;
-  rclcpp::Publisher<InternalPedals>::SharedPtr pub_pedals_;
-  rclcpp::Publisher<InternalSteering>::SharedPtr pub_steering_;
-  rclcpp::Publisher<InternalGear>::SharedPtr pub_gear_;
-  rclcpp::Publisher<InternalTurnIndicators>::SharedPtr pub_turn_indicators_;
-  rclcpp::Publisher<InternalHazardLights>::SharedPtr pub_hazard_lights_;
+  agnocast::Publisher<InternalHeartbeat>::SharedPtr pub_heartbeat_;
+  agnocast::Publisher<InternalPedals>::SharedPtr pub_pedals_;
+  agnocast::Publisher<InternalSteering>::SharedPtr pub_steering_;
+  agnocast::Publisher<InternalGear>::SharedPtr pub_gear_;
+  agnocast::Publisher<InternalTurnIndicators>::SharedPtr pub_turn_indicators_;
+  agnocast::Publisher<InternalHazardLights>::SharedPtr pub_hazard_lights_;
 
   // Callbacks.
-  void relay_heartbeat(const ExternalHeartbeat & msg);
-  void relay_control(const ExternalControl & msg);
-  void relay_gear(const ExternalGear & msg);
-  void relay_turn_signal(const ExternalTurnSignal & msg);
+  void relay_heartbeat(const agnocast::ipc_shared_ptr<const ExternalHeartbeat> & msg);
+  void relay_control(const agnocast::ipc_shared_ptr<const ExternalControl> & msg);
+  void relay_gear(const agnocast::ipc_shared_ptr<const ExternalGear> & msg);
+  void relay_turn_signal(const agnocast::ipc_shared_ptr<const ExternalTurnSignal> & msg);
 };
 
 }  // namespace tier4_deprecated_api_adapter

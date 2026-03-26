@@ -15,6 +15,7 @@
 #ifndef VELOCITY_HPP_
 #define VELOCITY_HPP_
 
+#include <agnocast/agnocast.hpp>
 #include <rclcpp/rclcpp.hpp>
 #include <tier4_api_utils/tier4_api_utils.hpp>
 
@@ -24,7 +25,7 @@
 
 namespace internal_api
 {
-class Velocity : public rclcpp::Node
+class Velocity : public agnocast::Node
 {
 public:
   explicit Velocity(const rclcpp::NodeOptions & options);
@@ -37,9 +38,9 @@ private:
   // ros interface
   tier4_api_utils::Service<PauseDriving>::SharedPtr srv_pause_;
   tier4_api_utils::Service<SetVelocityLimit>::SharedPtr srv_velocity_;
-  rclcpp::Publisher<VelocityLimit>::SharedPtr pub_api_velocity_;
-  rclcpp::Publisher<VelocityLimit>::SharedPtr pub_planning_velocity_;
-  rclcpp::Subscription<VelocityLimit>::SharedPtr sub_planning_velocity_;
+  agnocast::Publisher<VelocityLimit>::SharedPtr pub_api_velocity_;
+  agnocast::Publisher<VelocityLimit>::SharedPtr pub_planning_velocity_;
+  agnocast::Subscription<VelocityLimit>::SharedPtr sub_planning_velocity_;
 
   // class constants
   static constexpr double kVelocityEpsilon = 1e-5;
@@ -55,7 +56,9 @@ private:
   void setVelocityLimit(
     const tier4_external_api_msgs::srv::SetVelocityLimit::Request::SharedPtr request,
     const tier4_external_api_msgs::srv::SetVelocityLimit::Response::SharedPtr response);
-  void onVelocityLimit(const autoware_internal_planning_msgs::msg::VelocityLimit::SharedPtr msg);
+  void onVelocityLimit(
+    const agnocast::ipc_shared_ptr<const autoware_internal_planning_msgs::msg::VelocityLimit> &
+      msg);
 
   // class method
   void publishApiVelocity(double velocity);

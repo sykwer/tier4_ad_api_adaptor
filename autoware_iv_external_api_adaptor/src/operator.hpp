@@ -15,6 +15,7 @@
 #ifndef OPERATOR_HPP_
 #define OPERATOR_HPP_
 
+#include "agnocast/agnocast.hpp"
 #include "rclcpp/rclcpp.hpp"
 #include "tier4_api_utils/tier4_api_utils.hpp"
 
@@ -26,7 +27,7 @@
 namespace external_api
 {
 
-class Operator : public rclcpp::Node
+class Operator : public agnocast::Node
 {
 public:
   explicit Operator(const rclcpp::NodeOptions & options);
@@ -43,10 +44,10 @@ private:
   tier4_api_utils::Service<SetObserver>::SharedPtr srv_set_observer_;
   tier4_api_utils::Client<SetOperator>::SharedPtr cli_set_operator_;
   tier4_api_utils::Client<SetObserver>::SharedPtr cli_set_observer_;
-  rclcpp::Publisher<GetOperator>::SharedPtr pub_get_operator_;
-  rclcpp::Publisher<GetObserver>::SharedPtr pub_get_observer_;
-  rclcpp::Subscription<GetOperator>::SharedPtr sub_get_operator_;
-  rclcpp::Subscription<GetObserver>::SharedPtr sub_get_observer_;
+  agnocast::Publisher<GetOperator>::SharedPtr pub_get_operator_;
+  agnocast::Publisher<GetObserver>::SharedPtr pub_get_observer_;
+  agnocast::Subscription<GetOperator>::SharedPtr sub_get_operator_;
+  agnocast::Subscription<GetObserver>::SharedPtr sub_get_observer_;
 
   // ros callback
   void setOperator(
@@ -55,8 +56,10 @@ private:
   void setObserver(
     const tier4_external_api_msgs::srv::SetObserver::Request::SharedPtr request,
     const tier4_external_api_msgs::srv::SetObserver::Response::SharedPtr response);
-  void onOperator(const tier4_external_api_msgs::msg::Operator::ConstSharedPtr message);
-  void onObserver(const tier4_external_api_msgs::msg::Observer::ConstSharedPtr message);
+  void onOperator(
+    const agnocast::ipc_shared_ptr<const tier4_external_api_msgs::msg::Operator> & message);
+  void onObserver(
+    const agnocast::ipc_shared_ptr<const tier4_external_api_msgs::msg::Observer> & message);
 };
 
 }  // namespace external_api

@@ -15,6 +15,7 @@
 #ifndef FAIL_SAFE_STATE_HPP_
 #define FAIL_SAFE_STATE_HPP_
 
+#include "agnocast/agnocast.hpp"
 #include "rclcpp/rclcpp.hpp"
 #include "tier4_api_utils/tier4_api_utils.hpp"
 
@@ -24,14 +25,14 @@
 namespace external_api
 {
 
-class FailSafeState : public rclcpp::Node
+class FailSafeState : public agnocast::Node
 {
 public:
   explicit FailSafeState(const rclcpp::NodeOptions & options);
 
 private:
-  rclcpp::Publisher<tier4_external_api_msgs::msg::FailSafeStateStamped>::SharedPtr pub_state_;
-  rclcpp::Subscription<autoware_adapi_v1_msgs::msg::MrmState>::SharedPtr sub_state_;
+  agnocast::Publisher<tier4_external_api_msgs::msg::FailSafeStateStamped>::SharedPtr pub_state_;
+  agnocast::Subscription<autoware_adapi_v1_msgs::msg::MrmState>::SharedPtr sub_state_;
 };
 
 }  // namespace external_api

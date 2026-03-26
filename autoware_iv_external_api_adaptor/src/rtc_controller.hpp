@@ -15,6 +15,7 @@
 #ifndef RTC_CONTROLLER_HPP_
 #define RTC_CONTROLLER_HPP_
 
+#include <agnocast/agnocast.hpp>
 #include <rclcpp/rclcpp.hpp>
 #include <tier4_api_utils/tier4_api_utils.hpp>
 
@@ -50,14 +51,14 @@ public:
   std::string enable_auto_mode_namespace_ = "/planning/enable_auto_mode";
   std::vector<CooperateStatus> module_statuses_;
   AutoModeStatus auto_mode_status_;
-  rclcpp::Subscription<CooperateStatusArray>::SharedPtr module_sub_;
-  rclcpp::Subscription<AutoModeStatus>::SharedPtr auto_mode_sub_;
+  agnocast::Subscription<CooperateStatusArray>::SharedPtr module_sub_;
+  agnocast::Subscription<AutoModeStatus>::SharedPtr auto_mode_sub_;
   tier4_api_utils::Client<CooperateCommands>::SharedPtr cli_set_module_;
   tier4_api_utils::Client<AutoMode>::SharedPtr cli_set_auto_mode_;
 
-  RTCModule(rclcpp::Node * node, const std::string & name);
-  void moduleCallback(const CooperateStatusArray::ConstSharedPtr message);
-  void autoModeCallback(const AutoModeStatus::ConstSharedPtr message);
+  RTCModule(agnocast::Node * node, const std::string & name);
+  void moduleCallback(const agnocast::ipc_shared_ptr<const CooperateStatusArray> & message);
+  void autoModeCallback(const agnocast::ipc_shared_ptr<const AutoModeStatus> & message);
   void insertMessage(std::vector<CooperateStatus> & cooperate_statuses);
   void insertAutoModeMessage(std::vector<AutoModeStatus> & auto_mode_status);
   void callService(
@@ -69,7 +70,7 @@ public:
 
 namespace external_api
 {
-class RTCController : public rclcpp::Node
+class RTCController : public agnocast::Node
 {
 public:
   explicit RTCController(const rclcpp::NodeOptions & options);
@@ -97,16 +98,16 @@ private:
   std::unique_ptr<RTCModule> supervised_perception_filter_;
 
   /* publishers */
-  rclcpp::Publisher<CooperateStatusArray>::SharedPtr rtc_status_pub_;
-  rclcpp::Publisher<AutoModeStatusArray>::SharedPtr auto_mode_pub_;
+  agnocast::Publisher<CooperateStatusArray>::SharedPtr rtc_status_pub_;
+  agnocast::Publisher<AutoModeStatusArray>::SharedPtr auto_mode_pub_;
   /* service from external */
   rclcpp::CallbackGroup::SharedPtr group_;
   tier4_api_utils::Service<CooperateCommands>::SharedPtr srv_set_rtc_;
   tier4_api_utils::Service<AutoModeWithModule>::SharedPtr srv_set_rtc_auto_mode_;
 
   /* Timer */
-  rclcpp::TimerBase::SharedPtr timer_;
-  rclcpp::TimerBase::SharedPtr auto_mode_timer_;
+  agnocast::TimerBase::SharedPtr timer_;
+  agnocast::TimerBase::SharedPtr auto_mode_timer_;
 
   void insertionSortAndValidation(std::vector<CooperateStatus> & statuses_vector);
   void checkInfDistance(CooperateStatus & status);

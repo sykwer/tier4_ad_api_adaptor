@@ -15,6 +15,7 @@
 #ifndef DIAGNOSTICS_HPP_
 #define DIAGNOSTICS_HPP_
 
+#include "agnocast/agnocast.hpp"
 #include "rclcpp/rclcpp.hpp"
 #include "tier4_api_utils/tier4_api_utils.hpp"
 
@@ -23,15 +24,15 @@
 namespace external_api
 {
 
-class Diagnostics : public rclcpp::Node
+class Diagnostics : public agnocast::Node
 {
 public:
   explicit Diagnostics(const rclcpp::NodeOptions & options);
 
 private:
   // ros interface
-  rclcpp::Publisher<tier4_external_api_msgs::msg::ClassifiedDiagnostics>::SharedPtr pub_;
-  rclcpp::TimerBase::SharedPtr timer_;
+  agnocast::Publisher<tier4_external_api_msgs::msg::ClassifiedDiagnostics>::SharedPtr pub_;
+  agnocast::TimerBase::SharedPtr timer_;
 
   // ros callback
   void onTimer();

@@ -15,6 +15,7 @@
 #ifndef TRAFFIC_LIGHT_HPP_
 #define TRAFFIC_LIGHT_HPP_
 
+#include <agnocast/agnocast.hpp>
 #include <rclcpp/rclcpp.hpp>
 
 #include <autoware_perception_msgs/msg/traffic_light_group.hpp>
@@ -26,15 +27,15 @@ namespace tier4_autoware_api_extension
 using ExternalMessage = tier4_external_api_msgs::msg::TrafficLightGroup;
 using InternalMessage = autoware_perception_msgs::msg::TrafficLightGroup;
 
-class TrafficLight : public rclcpp::Node
+class TrafficLight : public agnocast::Node
 {
 public:
   explicit TrafficLight(const rclcpp::NodeOptions & options);
 
 private:
-  void on_message(const InternalMessage & internal);
-  rclcpp::Subscription<InternalMessage>::SharedPtr sub_traffic_light_group_;
-  rclcpp::Publisher<ExternalMessage>::SharedPtr pub_traffic_light_group_;
+  void on_message(const agnocast::ipc_shared_ptr<const InternalMessage> & internal);
+  agnocast::Subscription<InternalMessage>::SharedPtr sub_traffic_light_group_;
+  agnocast::Publisher<ExternalMessage>::SharedPtr pub_traffic_light_group_;
 };
 
 }  // namespace tier4_autoware_api_extension

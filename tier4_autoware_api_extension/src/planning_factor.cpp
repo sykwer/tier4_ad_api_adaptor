@@ -120,15 +120,19 @@ PlanningFactor::PlanningFactor(const rclcpp::NodeOptions & options)
 
   for (size_t i = 0; i < topics.size(); ++i) {
     const auto callback = [this](const int index) {
-      return [this, index](const InternalArray::ConstSharedPtr msg) { factors_[index] = msg; };
+      return [this, index](const agnocast::ipc_shared_ptr<const InternalArray> & msg) {
+        factors_[index] = msg;
+      };
     };
-    sub_planning_factors_[i] = create_subscription<InternalArray>(topics[i], 1, callback(i));
+    sub_planning_factors_[i] =
+      this->create_subscription<InternalArray>(topics[i], 1, callback(i));
   }
 
-  pub_planning_factors_ = create_publisher<ExternalArray>("/api/external/get/planning_factors", 1);
+  pub_planning_factors_ =
+    this->create_publisher<ExternalArray>("/api/external/get/planning_factors", 1);
 
   const auto period = rclcpp::Rate(declare_parameter<double>("rate")).period();
-  timer_ = rclcpp::create_timer(this, get_clock(), period, [this]() { on_timer(); });
+  timer_ = this->create_timer(period, [this]() { on_timer(); });
 }
 
 void PlanningFactor::on_timer()
@@ -144,19 +148,19 @@ void PlanningFactor::on_timer()
   }
 
   // Convert planning factors.
-  ExternalArray external;
-  external.stamp = now();
+  auto external = pub_planning_factors_->borrow_loaned_message();
+  external->stamp = now();
   for (const auto & message : factors_) {
     if (message) {
       for (const auto & factor : message->factors) {
-        external.factors.push_back(convert(message->header, factor));
+        external->factors.push_back(convert(message->header, factor));
       }
     }
   }
-  pub_planning_factors_->publish(external);
+  pub_planning_factors_->publish(std::move(external));
 }
 
 }  // namespace tier4_autoware_api_extension
 
-#include "rclcpp_components/register_node_macro.hpp"
+#include <rclcpp_components/register_node_macro.hpp>
 RCLCPP_COMPONENTS_REGISTER_NODE(tier4_autoware_api_extension::PlanningFactor)

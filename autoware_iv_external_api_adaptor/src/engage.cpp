@@ -33,11 +33,12 @@ Engage::Engage(const rclcpp::NodeOptions & options) : Node("external_api_engage"
     "/api/autoware/set/engage", rmw_qos_profile_services_default);
   cli_set_operator_ = proxy.create_client<tier4_external_api_msgs::srv::SetOperator>(
     "/api/autoware/set/operator", rmw_qos_profile_services_default);
-  pub_engage_status_ = create_publisher<tier4_external_api_msgs::msg::EngageStatus>(
+  pub_engage_status_ = this->create_publisher<tier4_external_api_msgs::msg::EngageStatus>(
     "/api/external/get/engage", rclcpp::QoS(1));
-  sub_engage_status_ = create_subscription<autoware_vehicle_msgs::msg::Engage>(
-    "/api/autoware/get/engage", rclcpp::QoS(1), std::bind(&Engage::onEngageStatus, this, _1));
-  sub_autoware_state_ = create_subscription<autoware_system_msgs::msg::AutowareState>(
+  sub_engage_status_ = this->create_subscription<autoware_vehicle_msgs::msg::Engage>(
+    "/api/autoware/get/engage", rclcpp::QoS(1),
+    std::bind(&Engage::onEngageStatus, this, _1));
+  sub_autoware_state_ = this->create_subscription<autoware_system_msgs::msg::AutowareState>(
     "/autoware/state", rclcpp::QoS(1), std::bind(&Engage::onAutowareState, this, _1));
 
   waiting_for_engage_ = false;
@@ -78,15 +79,17 @@ void Engage::setEngage(
   response->status = resp->status;
 }
 
-void Engage::onEngageStatus(const autoware_vehicle_msgs::msg::Engage::SharedPtr message)
+void Engage::onEngageStatus(
+  const agnocast::ipc_shared_ptr<const autoware_vehicle_msgs::msg::Engage> & message)
 {
-  auto msg = tier4_external_api_msgs::build<tier4_external_api_msgs::msg::EngageStatus>()
-               .stamp(message->stamp)
-               .engage(message->engage);
-  pub_engage_status_->publish(msg);
+  auto loaned = pub_engage_status_->borrow_loaned_message();
+  loaned->stamp = message->stamp;
+  loaned->engage = message->engage;
+  pub_engage_status_->publish(std::move(loaned));
 }
 
-void Engage::onAutowareState(const autoware_system_msgs::msg::AutowareState::SharedPtr message)
+void Engage::onAutowareState(
+  const agnocast::ipc_shared_ptr<const autoware_system_msgs::msg::AutowareState> & message)
 {
   using autoware_system_msgs::msg::AutowareState;
   waiting_for_engage_ = (message->state == AutowareState::WAITING_FOR_ENGAGE);

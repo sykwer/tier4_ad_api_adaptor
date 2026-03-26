@@ -26,37 +26,40 @@ SystemMonitor::SystemMonitor(const rclcpp::NodeOptions & options) : Node("system
     "/api/external/get/system_monitor", rclcpp::QoS(1));
 
   // Subscriber
-  sub_cpu_temperature_ = create_subscription<tier4_external_api_msgs::msg::CpuTemperature>(
+  sub_cpu_temperature_ = this->create_subscription<tier4_external_api_msgs::msg::CpuTemperature>(
     "/system/system_monitor/cpu_monitor/cpu_temperature", rclcpp::QoS(1),
-    [this](const tier4_external_api_msgs::msg::CpuTemperature::SharedPtr msg) {
+    [this](
+      const agnocast::ipc_shared_ptr<const tier4_external_api_msgs::msg::CpuTemperature> & msg) {
       msg_system_monitor_[msg->hostname].cpu_temperature = *msg;
       tryPublishMsg(msg->hostname);
     });
 
-  sub_memory_status_ = create_subscription<tier4_external_api_msgs::msg::MemoryStatus>(
+  sub_memory_status_ = this->create_subscription<tier4_external_api_msgs::msg::MemoryStatus>(
     "/system/system_monitor/mem_monitor/memory_status", rclcpp::QoS(1),
-    [this](const tier4_external_api_msgs::msg::MemoryStatus::SharedPtr msg) {
+    [this](
+      const agnocast::ipc_shared_ptr<const tier4_external_api_msgs::msg::MemoryStatus> & msg) {
       msg_system_monitor_[msg->hostname].memory_status = *msg;
       tryPublishMsg(msg->hostname);
     });
 
-  sub_gpu_status_ = create_subscription<tier4_external_api_msgs::msg::GpuStatus>(
+  sub_gpu_status_ = this->create_subscription<tier4_external_api_msgs::msg::GpuStatus>(
     "/system/system_monitor/gpu_monitor/gpu_status", rclcpp::QoS(1),
-    [this](const tier4_external_api_msgs::msg::GpuStatus::SharedPtr msg) {
+    [this](const agnocast::ipc_shared_ptr<const tier4_external_api_msgs::msg::GpuStatus> & msg) {
       msg_system_monitor_[msg->hostname].gpu_status = *msg;
       tryPublishMsg(msg->hostname);
     });
 
-  sub_network_status_ = create_subscription<tier4_external_api_msgs::msg::NetworkStatus>(
+  sub_network_status_ = this->create_subscription<tier4_external_api_msgs::msg::NetworkStatus>(
     "/system/system_monitor/net_monitor/network_status", rclcpp::QoS(1),
-    [this](const tier4_external_api_msgs::msg::NetworkStatus::SharedPtr msg) {
+    [this](
+      const agnocast::ipc_shared_ptr<const tier4_external_api_msgs::msg::NetworkStatus> & msg) {
       msg_system_monitor_[msg->hostname].network_status = *msg;
       tryPublishMsg(msg->hostname);
     });
 
-  sub_hdd_status_ = create_subscription<tier4_external_api_msgs::msg::HddStatus>(
+  sub_hdd_status_ = this->create_subscription<tier4_external_api_msgs::msg::HddStatus>(
     "/system/system_monitor/hdd_monitor/hdd_status", rclcpp::QoS(1),
-    [this](const tier4_external_api_msgs::msg::HddStatus::SharedPtr msg) {
+    [this](const agnocast::ipc_shared_ptr<const tier4_external_api_msgs::msg::HddStatus> & msg) {
       msg_system_monitor_[msg->hostname].hdd_status = *msg;
       tryPublishMsg(msg->hostname);
     });
@@ -77,11 +80,13 @@ void SystemMonitor::tryPublishMsg(const std::string & hostname)
   auto it = msg_system_monitor_.find(hostname);
   if (it == msg_system_monitor_.end()) return;
 
-  auto & msg = it->second;
-  if (isComplete(msg)) {
-    msg.hostname = hostname;
-    msg.stamp = this->now();
-    pub_system_monitor_->publish(msg);
+  auto & local_msg = it->second;
+  if (isComplete(local_msg)) {
+    local_msg.hostname = hostname;
+    local_msg.stamp = this->now();
+    auto loaned = pub_system_monitor_->borrow_loaned_message();
+    *loaned = local_msg;
+    pub_system_monitor_->publish(std::move(loaned));
     msg_system_monitor_.erase(it);
   }
 }

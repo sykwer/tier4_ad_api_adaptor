@@ -22,16 +22,16 @@ Diagnostics::Diagnostics(const rclcpp::NodeOptions & options)
 {
   using namespace std::literals::chrono_literals;
 
-  pub_ = create_publisher<tier4_external_api_msgs::msg::ClassifiedDiagnostics>(
+  pub_ = this->create_publisher<tier4_external_api_msgs::msg::ClassifiedDiagnostics>(
     "/api/external/get/diagnostics", rclcpp::QoS(1));
-  timer_ = rclcpp::create_timer(this, get_clock(), 200ms, std::bind(&Diagnostics::onTimer, this));
+  timer_ = this->create_wall_timer(200ms, std::bind(&Diagnostics::onTimer, this));
 }
 
 void Diagnostics::onTimer()
 {
-  tier4_external_api_msgs::msg::ClassifiedDiagnostics msg;
-  msg.stamp = now();
-  pub_->publish(msg);
+  auto msg = pub_->borrow_loaned_message();
+  msg->stamp = now();
+  pub_->publish(std::move(msg));
 }
 
 }  // namespace external_api

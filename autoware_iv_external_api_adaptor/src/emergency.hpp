@@ -15,6 +15,7 @@
 #ifndef EMERGENCY_HPP_
 #define EMERGENCY_HPP_
 
+#include "agnocast/agnocast.hpp"
 #include "rclcpp/rclcpp.hpp"
 #include "tier4_api_utils/tier4_api_utils.hpp"
 
@@ -24,7 +25,7 @@
 namespace external_api
 {
 
-class Emergency : public rclcpp::Node
+class Emergency : public agnocast::Node
 {
 public:
   explicit Emergency(const rclcpp::NodeOptions & options);
@@ -34,14 +35,15 @@ private:
   rclcpp::CallbackGroup::SharedPtr group_;
   tier4_api_utils::Service<tier4_external_api_msgs::srv::SetEmergency>::SharedPtr srv_;
   tier4_api_utils::Client<tier4_external_api_msgs::srv::SetEmergency>::SharedPtr cli_;
-  rclcpp::Publisher<tier4_external_api_msgs::msg::Emergency>::SharedPtr pub_emergency_;
-  rclcpp::Subscription<tier4_external_api_msgs::msg::Emergency>::SharedPtr sub_emergency_;
+  agnocast::Publisher<tier4_external_api_msgs::msg::Emergency>::SharedPtr pub_emergency_;
+  agnocast::Subscription<tier4_external_api_msgs::msg::Emergency>::SharedPtr sub_emergency_;
 
   // ros callback
   void setEmergency(
     const tier4_external_api_msgs::srv::SetEmergency::Request::SharedPtr request,
     const tier4_external_api_msgs::srv::SetEmergency::Response::SharedPtr response);
-  void getEmergency(const tier4_external_api_msgs::msg::Emergency::SharedPtr message);
+  void getEmergency(
+    const agnocast::ipc_shared_ptr<const tier4_external_api_msgs::msg::Emergency> & message);
 };
 
 }  // namespace external_api

@@ -29,10 +29,11 @@ Door::Door(const rclcpp::NodeOptions & options) : Node("external_api_door", opti
     rmw_qos_profile_services_default, group_);
   cli_ = proxy.create_client<tier4_external_api_msgs::srv::SetDoor>(
     "/api/vehicle/set/door", rmw_qos_profile_services_default);
-  pub_door_status_ = create_publisher<tier4_external_api_msgs::msg::DoorStatus>(
+  pub_door_status_ = this->create_publisher<tier4_external_api_msgs::msg::DoorStatus>(
     "/api/external/get/door", rclcpp::QoS(1));
-  sub_door_status_ = create_subscription<tier4_api_msgs::msg::DoorStatus>(
-    "/vehicle/status/door_status", rclcpp::QoS(1), std::bind(&Door::getDoorStatus, this, _1));
+  sub_door_status_ = this->create_subscription<tier4_api_msgs::msg::DoorStatus>(
+    "/vehicle/status/door_status", rclcpp::QoS(1),
+    std::bind(&Door::getDoorStatus, this, _1));
 }
 
 void Door::setDoor(
@@ -47,12 +48,13 @@ void Door::setDoor(
   response->status = resp->status;
 }
 
-void Door::getDoorStatus(const tier4_api_msgs::msg::DoorStatus::SharedPtr message)
+void Door::getDoorStatus(
+  const agnocast::ipc_shared_ptr<const tier4_api_msgs::msg::DoorStatus> & message)
 {
-  tier4_external_api_msgs::msg::DoorStatus msg;
-  msg.stamp = now();
-  msg.status = message->status;
-  pub_door_status_->publish(msg);
+  auto msg = pub_door_status_->borrow_loaned_message();
+  msg->stamp = now();
+  msg->status = message->status;
+  pub_door_status_->publish(std::move(msg));
 }
 
 }  // namespace external_api

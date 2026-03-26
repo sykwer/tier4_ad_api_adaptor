@@ -15,6 +15,7 @@
 #ifndef ROUTE_HPP_
 #define ROUTE_HPP_
 
+#include "agnocast/agnocast.hpp"
 #include "autoware/adapi_specs/routing.hpp"
 #include "autoware/component_interface_utils/rclcpp.hpp"
 #include "rclcpp/rclcpp.hpp"
@@ -28,7 +29,7 @@
 namespace external_api
 {
 
-class Route : public rclcpp::Node
+class Route : public agnocast::Node
 {
 public:
   explicit Route(const rclcpp::NodeOptions & options);
@@ -43,7 +44,7 @@ private:
   rclcpp::CallbackGroup::SharedPtr group_;
   tier4_api_utils::Service<SetRoute>::SharedPtr srv_set_route_;
   tier4_api_utils::Service<ClearRoute>::SharedPtr srv_clear_route_;
-  rclcpp::Publisher<RouteMsg>::SharedPtr pub_get_route_;
+  agnocast::Publisher<RouteMsg>::SharedPtr pub_get_route_;
   autoware::component_interface_utils::Client<autoware::adapi_specs::routing::ClearRoute>::SharedPtr
     cli_clear_route_;
   autoware::component_interface_utils::Client<autoware::adapi_specs::routing::SetRoute>::SharedPtr

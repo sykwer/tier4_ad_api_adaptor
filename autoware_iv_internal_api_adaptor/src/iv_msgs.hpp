@@ -15,6 +15,7 @@
 #ifndef IV_MSGS_HPP_
 #define IV_MSGS_HPP_
 
+#include <agnocast/agnocast.hpp>
 #include <rclcpp/rclcpp.hpp>
 
 #include <autoware_adapi_v1_msgs/msg/mrm_state.hpp>
@@ -28,7 +29,7 @@
 
 namespace internal_api
 {
-class IVMsgs : public rclcpp::Node
+class IVMsgs : public agnocast::Node
 {
 public:
   explicit IVMsgs(const rclcpp::NodeOptions & options);
@@ -37,24 +38,24 @@ private:
   using EmergencyStateInput = autoware_adapi_v1_msgs::msg::MrmState;
   using AutowareStateInput = autoware_system_msgs::msg::AutowareState;
   using AutowareStateOutput = tier4_system_msgs::msg::AutowareState;
-  rclcpp::Subscription<EmergencyStateInput>::SharedPtr sub_emergency_;
-  rclcpp::Subscription<AutowareStateInput>::SharedPtr sub_state_;
-  rclcpp::Publisher<AutowareStateOutput>::SharedPtr pub_state_;
+  agnocast::Subscription<EmergencyStateInput>::SharedPtr sub_emergency_;
+  agnocast::Subscription<AutowareStateInput>::SharedPtr sub_state_;
+  agnocast::Publisher<AutowareStateOutput>::SharedPtr pub_state_;
 
   using TrajectoryInput = autoware_planning_msgs::msg::Trajectory;
   using TrajectoryOutput = tier4_planning_msgs::msg::Trajectory;
-  rclcpp::Subscription<TrajectoryInput>::SharedPtr sub_trajectory_;
-  rclcpp::Publisher<TrajectoryOutput>::SharedPtr pub_trajectory_;
+  agnocast::Subscription<TrajectoryInput>::SharedPtr sub_trajectory_;
+  agnocast::Publisher<TrajectoryOutput>::SharedPtr pub_trajectory_;
 
   using TrackedObjectsInput = autoware_perception_msgs::msg::TrackedObjects;
   using DynamicObjectsOutput = tier4_perception_msgs::msg::DynamicObjectArray;
-  rclcpp::Subscription<TrackedObjectsInput>::SharedPtr sub_tracked_objects_;
-  rclcpp::Publisher<DynamicObjectsOutput>::SharedPtr pub_dynamic_objects_;
+  agnocast::Subscription<TrackedObjectsInput>::SharedPtr sub_tracked_objects_;
+  agnocast::Publisher<DynamicObjectsOutput>::SharedPtr pub_dynamic_objects_;
 
-  void onState(const AutowareStateInput::ConstSharedPtr message);
-  void onEmergency(const EmergencyStateInput::ConstSharedPtr message);
-  void onTrajectory(const TrajectoryInput::ConstSharedPtr message);
-  void onTrackedObjects(const TrackedObjectsInput::ConstSharedPtr message);
+  void onState(const agnocast::ipc_shared_ptr<const AutowareStateInput> & message);
+  void onEmergency(const agnocast::ipc_shared_ptr<const EmergencyStateInput> & message);
+  void onTrajectory(const agnocast::ipc_shared_ptr<const TrajectoryInput> & message);
+  void onTrackedObjects(const agnocast::ipc_shared_ptr<const TrackedObjectsInput> & message);
 
   bool is_emergency_;
 };

@@ -15,6 +15,7 @@
 #ifndef METADATA_PACKAGES_HPP_
 #define METADATA_PACKAGES_HPP_
 
+#include "agnocast/agnocast.hpp"
 #include "rclcpp/rclcpp.hpp"
 #include "tier4_api_utils/tier4_api_utils.hpp"
 
@@ -23,7 +24,7 @@
 namespace external_api
 {
 
-class MetadataPackages : public rclcpp::Node
+class MetadataPackages : public agnocast::Node
 {
 public:
   explicit MetadataPackages(const rclcpp::NodeOptions & options);

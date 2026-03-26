@@ -15,6 +15,7 @@
 #ifndef INITIAL_POSE_HPP_
 #define INITIAL_POSE_HPP_
 
+#include <agnocast/agnocast.hpp>
 #include <autoware/component_interface_specs_universe/localization.hpp>
 #include <autoware/component_interface_utils/rclcpp.hpp>
 #include <rclcpp/rclcpp.hpp>
@@ -26,7 +27,7 @@
 namespace external_api
 {
 
-class InitialPose : public rclcpp::Node
+class InitialPose : public agnocast::Node
 {
 public:
   explicit InitialPose(const rclcpp::NodeOptions & options);

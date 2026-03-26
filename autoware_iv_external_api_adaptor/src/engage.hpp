@@ -15,6 +15,7 @@
 #ifndef ENGAGE_HPP_
 #define ENGAGE_HPP_
 
+#include "agnocast/agnocast.hpp"
 #include "rclcpp/rclcpp.hpp"
 #include "tier4_api_utils/tier4_api_utils.hpp"
 
@@ -27,7 +28,7 @@
 namespace external_api
 {
 
-class Engage : public rclcpp::Node
+class Engage : public agnocast::Node
 {
 public:
   explicit Engage(const rclcpp::NodeOptions & options);
@@ -44,9 +45,9 @@ private:
   tier4_api_utils::Service<ExternalEngage>::SharedPtr srv_engage_;
   tier4_api_utils::Client<ExternalEngage>::SharedPtr cli_engage_;
   tier4_api_utils::Client<SetOperator>::SharedPtr cli_set_operator_;
-  rclcpp::Publisher<ExternalEngageStatus>::SharedPtr pub_engage_status_;
-  rclcpp::Subscription<VehicleEngageStatus>::SharedPtr sub_engage_status_;
-  rclcpp::Subscription<AutowareState>::SharedPtr sub_autoware_state_;
+  agnocast::Publisher<ExternalEngageStatus>::SharedPtr pub_engage_status_;
+  agnocast::Subscription<VehicleEngageStatus>::SharedPtr sub_engage_status_;
+  agnocast::Subscription<AutowareState>::SharedPtr sub_autoware_state_;
 
   // class state
   bool waiting_for_engage_;
@@ -57,8 +58,10 @@ private:
   void setEngage(
     const tier4_external_api_msgs::srv::Engage::Request::SharedPtr request,
     const tier4_external_api_msgs::srv::Engage::Response::SharedPtr response);
-  void onEngageStatus(const autoware_vehicle_msgs::msg::Engage::SharedPtr message);
-  void onAutowareState(const autoware_system_msgs::msg::AutowareState::SharedPtr message);
+  void onEngageStatus(
+    const agnocast::ipc_shared_ptr<const autoware_vehicle_msgs::msg::Engage> & message);
+  void onAutowareState(
+    const agnocast::ipc_shared_ptr<const autoware_system_msgs::msg::AutowareState> & message);
 };
 
 }  // namespace external_api

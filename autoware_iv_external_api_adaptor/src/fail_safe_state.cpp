@@ -22,12 +22,14 @@ namespace external_api
 FailSafeState::FailSafeState(const rclcpp::NodeOptions & options)
 : Node("external_api_fail_safe_state", options)
 {
-  pub_state_ = create_publisher<tier4_external_api_msgs::msg::FailSafeStateStamped>(
+  pub_state_ = this->create_publisher<tier4_external_api_msgs::msg::FailSafeStateStamped>(
     "/api/external/get/fail_safe/state", rclcpp::QoS(1));
-  sub_state_ = create_subscription<autoware_adapi_v1_msgs::msg::MrmState>(
+  sub_state_ = this->create_subscription<autoware_adapi_v1_msgs::msg::MrmState>(
     "/system/fail_safe/mrm_state", rclcpp::QoS(1),
-    [this](const autoware_adapi_v1_msgs::msg::MrmState::ConstSharedPtr msg) {
-      pub_state_->publish(converter::to_external(*msg));
+    [this](const agnocast::ipc_shared_ptr<const autoware_adapi_v1_msgs::msg::MrmState> & msg) {
+      auto loaned = pub_state_->borrow_loaned_message();
+      *loaned = converter::to_external(*msg);
+      pub_state_->publish(std::move(loaned));
     });
 }
 

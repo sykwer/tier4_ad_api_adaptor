@@ -15,6 +15,7 @@
 #ifndef CALIBRATION_STATUS_HPP_
 #define CALIBRATION_STATUS_HPP_
 
+#include "agnocast/agnocast.hpp"
 #include "rclcpp/rclcpp.hpp"
 #include "tier4_api_utils/tier4_api_utils.hpp"
 
@@ -24,7 +25,7 @@
 namespace external_api
 {
 
-class CalibrationStatus : public rclcpp::Node
+class CalibrationStatus : public agnocast::Node
 {
 public:
   explicit CalibrationStatus(const rclcpp::NodeOptions & options);
@@ -35,14 +36,14 @@ private:
 
   // ros interface
   rclcpp::CallbackGroup::SharedPtr group_;
-  rclcpp::TimerBase::SharedPtr timer_;
+  agnocast::TimerBase::SharedPtr timer_;
   tier4_api_utils::Service<GetAccelBrakeMapCalibrationData>::SharedPtr
     srv_get_accel_brake_map_calibration_data_;
   tier4_api_utils::Client<GetAccelBrakeMapCalibrationData>::SharedPtr
     cli_get_accel_brake_map_calibration_data_;
-  rclcpp::Publisher<tier4_external_api_msgs::msg::CalibrationStatusArray>::SharedPtr
+  agnocast::Publisher<tier4_external_api_msgs::msg::CalibrationStatusArray>::SharedPtr
     pub_calibration_status_;
-  rclcpp::Subscription<tier4_external_api_msgs::msg::CalibrationStatus>::SharedPtr
+  agnocast::Subscription<tier4_external_api_msgs::msg::CalibrationStatus>::SharedPtr
     sub_accel_brake_map_calibration_status_;
 
   // ros callback
@@ -53,7 +54,8 @@ private:
       response);
 
   // calibration status
-  tier4_external_api_msgs::msg::CalibrationStatus::ConstSharedPtr accel_brake_map_status_;
+  agnocast::ipc_shared_ptr<const tier4_external_api_msgs::msg::CalibrationStatus>
+    accel_brake_map_status_;
 };
 
 }  // namespace external_api

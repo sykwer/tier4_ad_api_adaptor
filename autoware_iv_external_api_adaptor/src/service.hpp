@@ -15,6 +15,7 @@
 #ifndef SERVICE_HPP_
 #define SERVICE_HPP_
 
+#include "agnocast/agnocast.hpp"
 #include "rclcpp/rclcpp.hpp"
 #include "tier4_api_utils/tier4_api_utils.hpp"
 
@@ -24,7 +25,7 @@
 namespace external_api
 {
 
-class Service : public rclcpp::Node
+class Service : public agnocast::Node
 {
 public:
   explicit Service(const rclcpp::NodeOptions & options);
@@ -35,7 +36,7 @@ private:
 
   // ros interface
   tier4_api_utils::Service<SetService>::SharedPtr srv_set_service_;
-  rclcpp::Publisher<ServiceMsg>::SharedPtr pub_get_service_;
+  agnocast::Publisher<ServiceMsg>::SharedPtr pub_get_service_;
 
   // ros callback
   void setService(

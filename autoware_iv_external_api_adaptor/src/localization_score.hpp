@@ -15,6 +15,7 @@
 #ifndef LOCALIZATION_SCORE_HPP_
 #define LOCALIZATION_SCORE_HPP_
 
+#include <agnocast/agnocast.hpp>
 #include <rclcpp/rclcpp.hpp>
 
 #include "tier4_external_api_msgs/msg/localization_score_array.hpp"
@@ -30,22 +31,22 @@ using autoware_internal_debug_msgs::msg::Float32Stamped;
 using geometry_msgs::msg::PoseWithCovarianceStamped;
 using tier4_external_api_msgs::msg::LocalizationScoreArray;
 
-class LocalizationScore : public rclcpp::Node
+class LocalizationScore : public agnocast::Node
 {
 public:
   explicit LocalizationScore(const rclcpp::NodeOptions & options);
 
 private:
-  void callbackTpScore(const Float32Stamped::ConstSharedPtr msg_ptr);
-  void callbackNvtlScore(const Float32Stamped::ConstSharedPtr msg_ptr);
+  void callbackTpScore(const agnocast::ipc_shared_ptr<const Float32Stamped> & msg_ptr);
+  void callbackNvtlScore(const agnocast::ipc_shared_ptr<const Float32Stamped> & msg_ptr);
   void callbackTimer();
 
-  rclcpp::Publisher<LocalizationScoreArray>::SharedPtr pub_localization_scores_;
-  rclcpp::Subscription<Float32Stamped>::SharedPtr sub_transform_probability_;
-  rclcpp::Subscription<Float32Stamped>::SharedPtr sub_nearest_voxel_transformation_likelihood_;
+  agnocast::Publisher<LocalizationScoreArray>::SharedPtr pub_localization_scores_;
+  agnocast::Subscription<Float32Stamped>::SharedPtr sub_transform_probability_;
+  agnocast::Subscription<Float32Stamped>::SharedPtr sub_nearest_voxel_transformation_likelihood_;
 
   rclcpp::Clock::SharedPtr clock_;
-  rclcpp::TimerBase::SharedPtr timer_;
+  agnocast::TimerBase::SharedPtr timer_;
   double status_pub_hz_;
 
   tier4_external_api_msgs::msg::LocalizationScore score_tp_;

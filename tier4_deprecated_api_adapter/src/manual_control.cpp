@@ -30,50 +30,52 @@ ManualControl::ManualControl(const rclcpp::NodeOptions & options) : Node("manual
 
   {
     const auto ns = "/api/external/set/command/" + mode + "/";
-    sub_heartbeat_ = create_subscription<ExternalHeartbeat>(
+    sub_heartbeat_ = this->create_subscription<ExternalHeartbeat>(
       ns + "heartbeat", 1, bind(&ManualControl::relay_heartbeat));
-    sub_control_ =
-      create_subscription<ExternalControl>(ns + "control", 1, bind(&ManualControl::relay_control));
-    sub_gear_ =
-      create_subscription<ExternalGear>(ns + "shift", 1, bind(&ManualControl::relay_gear));
-    sub_turn_signal_ = create_subscription<ExternalTurnSignal>(
+    sub_control_ = this->create_subscription<ExternalControl>(
+      ns + "control", 1, bind(&ManualControl::relay_control));
+    sub_gear_ = this->create_subscription<ExternalGear>(
+      ns + "shift", 1, bind(&ManualControl::relay_gear));
+    sub_turn_signal_ = this->create_subscription<ExternalTurnSignal>(
       ns + "turn_signal", 1, bind(&ManualControl::relay_turn_signal));
   }
 
   {
     const auto ns = "/external/" + mode + "/";
-    pub_heartbeat_ = create_publisher<InternalHeartbeat>(ns + "heartbeat", 1);
-    pub_pedals_ = create_publisher<InternalPedals>(ns + "pedals_cmd", 1);
-    pub_steering_ = create_publisher<InternalSteering>(ns + "steering_cmd", 1);
-    pub_gear_ = create_publisher<InternalGear>(ns + "gear_cmd", 1);
-    pub_turn_indicators_ = create_publisher<InternalTurnIndicators>(ns + "turn_indicators_cmd", 1);
-    pub_hazard_lights_ = create_publisher<InternalHazardLights>(ns + "hazard_lights_cmd", 1);
+    pub_heartbeat_ = this->create_publisher<InternalHeartbeat>(ns + "heartbeat", 1);
+    pub_pedals_ = this->create_publisher<InternalPedals>(ns + "pedals_cmd", 1);
+    pub_steering_ = this->create_publisher<InternalSteering>(ns + "steering_cmd", 1);
+    pub_gear_ = this->create_publisher<InternalGear>(ns + "gear_cmd", 1);
+    pub_turn_indicators_ =
+      this->create_publisher<InternalTurnIndicators>(ns + "turn_indicators_cmd", 1);
+    pub_hazard_lights_ =
+      this->create_publisher<InternalHazardLights>(ns + "hazard_lights_cmd", 1);
   }
 }
 
-void ManualControl::relay_heartbeat(const ExternalHeartbeat & msg)
+void ManualControl::relay_heartbeat(const agnocast::ipc_shared_ptr<const ExternalHeartbeat> & msg)
 {
-  InternalHeartbeat heartbeat;
-  heartbeat.stamp = msg.stamp;
-  heartbeat.ready = true;
-  pub_heartbeat_->publish(heartbeat);
+  auto heartbeat = pub_heartbeat_->borrow_loaned_message();
+  heartbeat->stamp = msg->stamp;
+  heartbeat->ready = true;
+  pub_heartbeat_->publish(std::move(heartbeat));
 }
 
-void ManualControl::relay_control(const ExternalControl & msg)
+void ManualControl::relay_control(const agnocast::ipc_shared_ptr<const ExternalControl> & msg)
 {
-  InternalPedals pedals;
-  pedals.stamp = msg.stamp;
-  pedals.throttle = msg.control.throttle;
-  pedals.brake = msg.control.brake;
-  pub_pedals_->publish(pedals);
+  auto pedals = pub_pedals_->borrow_loaned_message();
+  pedals->stamp = msg->stamp;
+  pedals->throttle = msg->control.throttle;
+  pedals->brake = msg->control.brake;
+  pub_pedals_->publish(std::move(pedals));
 
-  InternalSteering steering;
-  steering.stamp = msg.stamp;
-  steering.steering_tire_angle = msg.control.steering_angle;
-  pub_steering_->publish(steering);
+  auto steering = pub_steering_->borrow_loaned_message();
+  steering->stamp = msg->stamp;
+  steering->steering_tire_angle = msg->control.steering_angle;
+  pub_steering_->publish(std::move(steering));
 }
 
-void ManualControl::relay_gear(const ExternalGear & msg)
+void ManualControl::relay_gear(const agnocast::ipc_shared_ptr<const ExternalGear> & msg)
 {
   // clang-format off
   const auto convert = [](const uint8_t gear)
@@ -91,13 +93,14 @@ void ManualControl::relay_gear(const ExternalGear & msg)
   };
   // clang-format on
 
-  InternalGear gear;
-  gear.stamp = msg.stamp;
-  gear.command = convert(msg.gear_shift.data);
-  pub_gear_->publish(gear);
+  auto gear = pub_gear_->borrow_loaned_message();
+  gear->stamp = msg->stamp;
+  gear->command = convert(msg->gear_shift.data);
+  pub_gear_->publish(std::move(gear));
 }
 
-void ManualControl::relay_turn_signal(const ExternalTurnSignal & msg)
+void ManualControl::relay_turn_signal(
+  const agnocast::ipc_shared_ptr<const ExternalTurnSignal> & msg)
 {
   // clang-format off
   const auto convert = [](const uint8_t turn_signal) -> std::pair<uint8_t, uint8_t>
@@ -113,20 +116,20 @@ void ManualControl::relay_turn_signal(const ExternalTurnSignal & msg)
   };
   // clang-format on
 
-  const auto [turn_indicators_data, hazard_lights_data] = convert(msg.turn_signal.data);
+  const auto [turn_indicators_data, hazard_lights_data] = convert(msg->turn_signal.data);
 
-  InternalTurnIndicators turn_indicators;
-  turn_indicators.stamp = msg.stamp;
-  turn_indicators.command = turn_indicators_data;
-  pub_turn_indicators_->publish(turn_indicators);
+  auto turn_indicators = pub_turn_indicators_->borrow_loaned_message();
+  turn_indicators->stamp = msg->stamp;
+  turn_indicators->command = turn_indicators_data;
+  pub_turn_indicators_->publish(std::move(turn_indicators));
 
-  InternalHazardLights hazard_lights;
-  hazard_lights.stamp = msg.stamp;
-  hazard_lights.command = hazard_lights_data;
-  pub_hazard_lights_->publish(hazard_lights);
+  auto hazard_lights = pub_hazard_lights_->borrow_loaned_message();
+  hazard_lights->stamp = msg->stamp;
+  hazard_lights->command = hazard_lights_data;
+  pub_hazard_lights_->publish(std::move(hazard_lights));
 }
 
 }  // namespace tier4_deprecated_api_adapter
 
-#include "rclcpp_components/register_node_macro.hpp"
+#include <rclcpp_components/register_node_macro.hpp>
 RCLCPP_COMPONENTS_REGISTER_NODE(tier4_deprecated_api_adapter::ManualControl)

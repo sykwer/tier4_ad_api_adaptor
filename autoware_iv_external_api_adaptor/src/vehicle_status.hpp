@@ -15,6 +15,7 @@
 #ifndef VEHICLE_STATUS_HPP_
 #define VEHICLE_STATUS_HPP_
 
+#include "agnocast/agnocast.hpp"
 #include "rclcpp/rclcpp.hpp"
 #include "tier4_api_utils/tier4_api_utils.hpp"
 
@@ -30,36 +31,36 @@
 namespace external_api
 {
 
-class VehicleStatus : public rclcpp::Node
+class VehicleStatus : public agnocast::Node
 {
 public:
   explicit VehicleStatus(const rclcpp::NodeOptions & options);
 
 private:
   // ros interface for vehicle status
-  rclcpp::Publisher<tier4_external_api_msgs::msg::VehicleStatusStamped>::SharedPtr pub_status_;
-  rclcpp::TimerBase::SharedPtr timer_;
-  rclcpp::Subscription<autoware_vehicle_msgs::msg::VelocityReport>::SharedPtr sub_velocity_;
-  rclcpp::Subscription<autoware_vehicle_msgs::msg::SteeringReport>::SharedPtr sub_steering_;
-  rclcpp::Subscription<autoware_vehicle_msgs::msg::TurnIndicatorsReport>::SharedPtr
+  agnocast::Publisher<tier4_external_api_msgs::msg::VehicleStatusStamped>::SharedPtr pub_status_;
+  agnocast::TimerBase::SharedPtr timer_;
+  agnocast::Subscription<autoware_vehicle_msgs::msg::VelocityReport>::SharedPtr sub_velocity_;
+  agnocast::Subscription<autoware_vehicle_msgs::msg::SteeringReport>::SharedPtr sub_steering_;
+  agnocast::Subscription<autoware_vehicle_msgs::msg::TurnIndicatorsReport>::SharedPtr
     sub_turn_indicators_;
-  rclcpp::Subscription<autoware_vehicle_msgs::msg::HazardLightsReport>::SharedPtr
+  agnocast::Subscription<autoware_vehicle_msgs::msg::HazardLightsReport>::SharedPtr
     sub_hazard_lights_;
-  rclcpp::Subscription<autoware_vehicle_msgs::msg::GearReport>::SharedPtr sub_gear_shift_;
+  agnocast::Subscription<autoware_vehicle_msgs::msg::GearReport>::SharedPtr sub_gear_shift_;
 
   // ros interface for vehicle command
-  rclcpp::Publisher<tier4_external_api_msgs::msg::VehicleCommandStamped>::SharedPtr pub_cmd_;
-  rclcpp::Subscription<autoware_control_msgs::msg::Control>::SharedPtr sub_cmd_;
+  agnocast::Publisher<tier4_external_api_msgs::msg::VehicleCommandStamped>::SharedPtr pub_cmd_;
+  agnocast::Subscription<autoware_control_msgs::msg::Control>::SharedPtr sub_cmd_;
 
   // ros callback
   void onTimer();
 
   // vehicle status
-  autoware_vehicle_msgs::msg::VelocityReport::ConstSharedPtr velocity_;
-  autoware_vehicle_msgs::msg::SteeringReport::ConstSharedPtr steering_;
-  autoware_vehicle_msgs::msg::TurnIndicatorsReport::ConstSharedPtr turn_indicators_;
-  autoware_vehicle_msgs::msg::HazardLightsReport::ConstSharedPtr hazard_lights_;
-  autoware_vehicle_msgs::msg::GearReport::ConstSharedPtr gear_shift_;
+  agnocast::ipc_shared_ptr<const autoware_vehicle_msgs::msg::VelocityReport> velocity_;
+  agnocast::ipc_shared_ptr<const autoware_vehicle_msgs::msg::SteeringReport> steering_;
+  agnocast::ipc_shared_ptr<const autoware_vehicle_msgs::msg::TurnIndicatorsReport> turn_indicators_;
+  agnocast::ipc_shared_ptr<const autoware_vehicle_msgs::msg::HazardLightsReport> hazard_lights_;
+  agnocast::ipc_shared_ptr<const autoware_vehicle_msgs::msg::GearReport> gear_shift_;
 };
 
 }  // namespace external_api

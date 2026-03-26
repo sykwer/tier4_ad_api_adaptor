@@ -16,7 +16,7 @@
 
 #include <memory>
 
-RTCModule::RTCModule(rclcpp::Node * node, const std::string & name)
+RTCModule::RTCModule(agnocast::Node * node, const std::string & name)
 {
   using namespace std::literals::chrono_literals;
   using std::placeholders::_1;
@@ -38,12 +38,13 @@ RTCModule::RTCModule(rclcpp::Node * node, const std::string & name)
     enable_auto_mode_namespace_ + "/" + name, rmw_qos_profile_services_default);
 }
 
-void RTCModule::moduleCallback(const CooperateStatusArray::ConstSharedPtr message)
+void RTCModule::moduleCallback(
+  const agnocast::ipc_shared_ptr<const CooperateStatusArray> & message)
 {
   module_statuses_ = message->statuses;
 }
 
-void RTCModule::autoModeCallback(const AutoModeStatus::ConstSharedPtr message)
+void RTCModule::autoModeCallback(const agnocast::ipc_shared_ptr<const AutoModeStatus> & message)
 {
   auto_mode_status_.module = message->module;
   auto_mode_status_.is_auto_mode = message->is_auto_mode;
@@ -115,10 +116,10 @@ RTCController::RTCController(const rclcpp::NodeOptions & options)
   start_planner_ = std::make_unique<RTCModule>(this, "start_planner");
   supervised_perception_filter_ = std::make_unique<RTCModule>(this, "supervised_perception_filter");
 
-  rtc_status_pub_ =
-    create_publisher<CooperateStatusArray>("/api/external/get/rtc_status", rclcpp::QoS(1));
-  auto_mode_pub_ =
-    create_publisher<AutoModeStatusArray>("/api/external/get/rtc_auto_mode", rclcpp::QoS(1));
+  rtc_status_pub_ = this->create_publisher<CooperateStatusArray>(
+    "/api/external/get/rtc_status", rclcpp::QoS(1));
+  auto_mode_pub_ = this->create_publisher<AutoModeStatusArray>(
+    "/api/external/get/rtc_auto_mode", rclcpp::QoS(1));
 
   group_ = create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive);
   srv_set_rtc_ = proxy.create_service<CooperateCommands>(
@@ -128,9 +129,9 @@ RTCController::RTCController(const rclcpp::NodeOptions & options)
     "/api/external/set/rtc_auto_mode", std::bind(&RTCController::setRTCAutoMode, this, _1, _2),
     rmw_qos_profile_services_default, group_);
 
-  timer_ = rclcpp::create_timer(this, get_clock(), 100ms, std::bind(&RTCController::onTimer, this));
-  auto_mode_timer_ = rclcpp::create_timer(
-    this, get_clock(), 100ms, std::bind(&RTCController::onAutoModeTimer, this));
+  timer_ = this->create_wall_timer(100ms, std::bind(&RTCController::onTimer, this));
+  auto_mode_timer_ = this->create_wall_timer(
+    100ms, std::bind(&RTCController::onAutoModeTimer, this));
 }
 
 void RTCController::insertionSortAndValidation(std::vector<CooperateStatus> & statuses_vector)
@@ -189,10 +190,10 @@ void RTCController::onTimer()
 
   insertionSortAndValidation(cooperate_statuses);
 
-  CooperateStatusArray msg;
-  msg.stamp = now();
-  msg.statuses = cooperate_statuses;
-  rtc_status_pub_->publish(msg);
+  auto msg = rtc_status_pub_->borrow_loaned_message();
+  msg->stamp = now();
+  msg->statuses = cooperate_statuses;
+  rtc_status_pub_->publish(std::move(msg));
 }
 
 void RTCController::setRTC(
@@ -308,10 +309,10 @@ void RTCController::onAutoModeTimer()
   start_planner_->insertAutoModeMessage(auto_mode_statuses);
   supervised_perception_filter_->insertAutoModeMessage(auto_mode_statuses);
 
-  AutoModeStatusArray msg;
-  msg.stamp = now();
-  msg.statuses = auto_mode_statuses;
-  auto_mode_pub_->publish(msg);
+  auto msg = auto_mode_pub_->borrow_loaned_message();
+  msg->stamp = now();
+  msg->statuses = auto_mode_statuses;
+  auto_mode_pub_->publish(std::move(msg));
 }
 
 void RTCController::setRTCAutoMode(

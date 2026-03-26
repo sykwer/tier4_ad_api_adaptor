@@ -15,6 +15,7 @@
 #ifndef OPERATOR_HPP_
 #define OPERATOR_HPP_
 
+#include <agnocast/agnocast.hpp>
 #include <rclcpp/rclcpp.hpp>
 #include <tier4_api_utils/tier4_api_utils.hpp>
 
@@ -31,7 +32,7 @@
 
 namespace internal_api
 {
-class Operator : public rclcpp::Node
+class Operator : public agnocast::Node
 {
 public:
   explicit Operator(const rclcpp::NodeOptions & options);
@@ -54,14 +55,14 @@ private:
   tier4_api_utils::Service<SetObserver>::SharedPtr srv_set_observer_;
   tier4_api_utils::Client<ExternalCommandSelect>::SharedPtr cli_external_select_;
   tier4_api_utils::Client<ChangeAutowareControl>::SharedPtr cli_autoware_control_;
-  rclcpp::Publisher<GateMode>::SharedPtr pub_gate_mode_;
-  rclcpp::Publisher<GetOperator>::SharedPtr pub_operator_;
-  rclcpp::Publisher<GetObserver>::SharedPtr pub_observer_;
-  rclcpp::Subscription<ExternalCommandSelectorMode>::SharedPtr sub_external_select_;
-  rclcpp::Subscription<GateMode>::SharedPtr sub_gate_mode_;
-  rclcpp::Subscription<ControlModeReport>::SharedPtr sub_vehicle_control_mode_;
-  rclcpp::Subscription<tier4_external_api_msgs::msg::Emergency>::SharedPtr sub_emergency_;
-  rclcpp::TimerBase::SharedPtr timer_;
+  agnocast::Publisher<GateMode>::SharedPtr pub_gate_mode_;
+  agnocast::Publisher<GetOperator>::SharedPtr pub_operator_;
+  agnocast::Publisher<GetObserver>::SharedPtr pub_observer_;
+  agnocast::Subscription<ExternalCommandSelectorMode>::SharedPtr sub_external_select_;
+  agnocast::Subscription<GateMode>::SharedPtr sub_gate_mode_;
+  agnocast::Subscription<ControlModeReport>::SharedPtr sub_vehicle_control_mode_;
+  agnocast::Subscription<tier4_external_api_msgs::msg::Emergency>::SharedPtr sub_emergency_;
+  agnocast::TimerBase::SharedPtr timer_;
 
   // ros callback
   void setOperator(
@@ -71,18 +72,22 @@ private:
     const tier4_external_api_msgs::srv::SetObserver::Request::SharedPtr request,
     const tier4_external_api_msgs::srv::SetObserver::Response::SharedPtr response);
   void onExternalSelect(
-    const tier4_control_msgs::msg::ExternalCommandSelectorMode::ConstSharedPtr message);
-  void onGateMode(const tier4_control_msgs::msg::GateMode::ConstSharedPtr message);
+    const agnocast::ipc_shared_ptr<const tier4_control_msgs::msg::ExternalCommandSelectorMode> &
+      message);
+  void onGateMode(const agnocast::ipc_shared_ptr<const tier4_control_msgs::msg::GateMode> & message);
   void onVehicleControlMode(
-    const autoware_vehicle_msgs::msg::ControlModeReport::ConstSharedPtr message);
-  void onEmergencyStatus(const tier4_external_api_msgs::msg::Emergency::ConstSharedPtr msg);
+    const agnocast::ipc_shared_ptr<const autoware_vehicle_msgs::msg::ControlModeReport> & message);
+  void onEmergencyStatus(
+    const agnocast::ipc_shared_ptr<const tier4_external_api_msgs::msg::Emergency> & msg);
   void onTimer();
 
   // class field
-  tier4_control_msgs::msg::ExternalCommandSelectorMode::ConstSharedPtr external_select_;
-  tier4_control_msgs::msg::GateMode::ConstSharedPtr gate_mode_;
-  autoware_vehicle_msgs::msg::ControlModeReport::ConstSharedPtr vehicle_control_mode_;
-  tier4_external_api_msgs::msg::Emergency::ConstSharedPtr emergency_status_;
+  agnocast::ipc_shared_ptr<const tier4_control_msgs::msg::ExternalCommandSelectorMode>
+    external_select_;
+  agnocast::ipc_shared_ptr<const tier4_control_msgs::msg::GateMode> gate_mode_;
+  agnocast::ipc_shared_ptr<const autoware_vehicle_msgs::msg::ControlModeReport>
+    vehicle_control_mode_;
+  agnocast::ipc_shared_ptr<const tier4_external_api_msgs::msg::Emergency> emergency_status_;
   bool send_engage_in_emergency_;
 
   // class method

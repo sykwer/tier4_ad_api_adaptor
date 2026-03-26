@@ -25,19 +25,23 @@ Service::Service(const rclcpp::NodeOptions & options) : Node("external_api_servi
 
   srv_set_service_ = proxy.create_service<tier4_external_api_msgs::srv::SetService>(
     "/api/external/set/service", std::bind(&Service::setService, this, _1, _2));
-  pub_get_service_ = create_publisher<tier4_external_api_msgs::msg::Service>(
+  pub_get_service_ = this->create_publisher<tier4_external_api_msgs::msg::Service>(
     "/api/external/get/service", rclcpp::QoS(1).transient_local());
 
-  pub_get_service_->publish(
-    tier4_external_api_msgs::build<tier4_external_api_msgs::msg::Service>().mode(
-      tier4_external_api_msgs::msg::Service::NOT_IN_SERVICE));
+  {
+    auto loaned = pub_get_service_->borrow_loaned_message();
+    loaned->mode = tier4_external_api_msgs::msg::Service::NOT_IN_SERVICE;
+    pub_get_service_->publish(std::move(loaned));
+  }
 }
 
 void Service::setService(
   const tier4_external_api_msgs::srv::SetService::Request::SharedPtr request,
   const tier4_external_api_msgs::srv::SetService::Response::SharedPtr response)
 {
-  pub_get_service_->publish(request->mode);
+  auto loaned = pub_get_service_->borrow_loaned_message();
+  *loaned = request->mode;
+  pub_get_service_->publish(std::move(loaned));
   response->status = tier4_api_utils::response_success();
 }
 

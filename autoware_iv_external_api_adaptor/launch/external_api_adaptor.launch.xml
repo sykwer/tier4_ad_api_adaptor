@@ -1,0 +1,81 @@
+<launch>
+  <group>
+    <push-ros-namespace namespace="external"/>
+
+    <node pkg="autoware_iv_external_api_adaptor" exec="calibration_status_node" name="calibration_status" namespace="">
+      <env name="LD_PRELOAD" value="libagnocast_heaphook.so:$(env LD_PRELOAD '')"/>
+    </node>
+
+    <node pkg="autoware_iv_external_api_adaptor" exec="cpu_usage_node" name="cpu_usage" namespace="">
+      <env name="LD_PRELOAD" value="libagnocast_heaphook.so:$(env LD_PRELOAD '')"/>
+    </node>
+
+    <node pkg="autoware_iv_external_api_adaptor" exec="diagnostics_node" name="diagnostics" namespace="">
+      <env name="LD_PRELOAD" value="libagnocast_heaphook.so:$(env LD_PRELOAD '')"/>
+    </node>
+
+    <node pkg="autoware_iv_external_api_adaptor" exec="door_node" name="door" namespace="">
+      <env name="LD_PRELOAD" value="libagnocast_heaphook.so:$(env LD_PRELOAD '')"/>
+    </node>
+
+    <node pkg="autoware_iv_external_api_adaptor" exec="emergency_node" name="emergency" namespace="">
+      <env name="LD_PRELOAD" value="libagnocast_heaphook.so:$(env LD_PRELOAD '')"/>
+    </node>
+
+    <node pkg="autoware_iv_external_api_adaptor" exec="fail_safe_state_node" name="fail_safe_state" namespace="">
+      <env name="LD_PRELOAD" value="libagnocast_heaphook.so:$(env LD_PRELOAD '')"/>
+    </node>
+
+    <node pkg="autoware_iv_external_api_adaptor" exec="initial_pose_node" name="initial_pose" namespace="">
+      <env name="LD_PRELOAD" value="libagnocast_heaphook.so:$(env LD_PRELOAD '')"/>
+    </node>
+
+    <node pkg="autoware_iv_external_api_adaptor" exec="localization_score_node" name="localization_score" namespace="">
+      <env name="LD_PRELOAD" value="libagnocast_heaphook.so:$(env LD_PRELOAD '')"/>
+    </node>
+
+    <node pkg="autoware_iv_external_api_adaptor" exec="map_node" name="map" namespace="">
+      <env name="LD_PRELOAD" value="libagnocast_heaphook.so:$(env LD_PRELOAD '')"/>
+    </node>
+
+    <node pkg="autoware_iv_external_api_adaptor" exec="operator_node" name="operator" namespace="">
+      <env name="LD_PRELOAD" value="libagnocast_heaphook.so:$(env LD_PRELOAD '')"/>
+    </node>
+
+    <node pkg="autoware_iv_external_api_adaptor" exec="rosbag_logging_mode_node" name="rosbag_logging_mode" namespace="">
+      <env name="LD_PRELOAD" value="libagnocast_heaphook.so:$(env LD_PRELOAD '')"/>
+    </node>
+
+    <node pkg="autoware_iv_external_api_adaptor" exec="metadata_packages_node" name="metadata_packages" namespace="">
+      <env name="LD_PRELOAD" value="libagnocast_heaphook.so:$(env LD_PRELOAD '')"/>
+    </node>
+
+    <node pkg="autoware_iv_external_api_adaptor" exec="route_node" name="route" namespace="">
+      <env name="LD_PRELOAD" value="libagnocast_heaphook.so:$(env LD_PRELOAD '')"/>
+    </node>
+
+    <node pkg="autoware_iv_external_api_adaptor" exec="service_node" name="service" namespace="">
+      <env name="LD_PRELOAD" value="libagnocast_heaphook.so:$(env LD_PRELOAD '')"/>
+    </node>
+
+    <node pkg="autoware_iv_external_api_adaptor" exec="start_node" name="start" namespace="">
+      <env name="LD_PRELOAD" value="libagnocast_heaphook.so:$(env LD_PRELOAD '')"/>
+    </node>
+
+    <node pkg="autoware_iv_external_api_adaptor" exec="system_monitor_node" name="system_monitor" namespace="">
+      <env name="LD_PRELOAD" value="libagnocast_heaphook.so:$(env LD_PRELOAD '')"/>
+    </node>
+
+    <node pkg="autoware_iv_external_api_adaptor" exec="vehicle_status_node" name="vehicle_status" namespace="">
+      <env name="LD_PRELOAD" value="libagnocast_heaphook.so:$(env LD_PRELOAD '')"/>
+    </node>
+
+    <node pkg="autoware_iv_external_api_adaptor" exec="velocity_node" name="velocity" namespace="">
+      <env name="LD_PRELOAD" value="libagnocast_heaphook.so:$(env LD_PRELOAD '')"/>
+    </node>
+
+    <node pkg="autoware_iv_external_api_adaptor" exec="version_node" name="version" namespace="">
+      <env name="LD_PRELOAD" value="libagnocast_heaphook.so:$(env LD_PRELOAD '')"/>
+    </node>
+  </group>
+</launch>

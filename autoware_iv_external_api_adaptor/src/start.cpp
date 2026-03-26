@@ -26,7 +26,7 @@ Start::Start(const rclcpp::NodeOptions & options) : Node("external_api_start", o
   srv_set_request_start_ = proxy.create_service<std_srvs::srv::Trigger>(
     "/api/autoware/set/start_request", std::bind(&Start::setRequestStart, this, _1, _2));
 
-  sub_get_operator_ = create_subscription<tier4_external_api_msgs::msg::Operator>(
+  sub_get_operator_ = this->create_subscription<tier4_external_api_msgs::msg::Operator>(
     "/api/external/get/operator", rclcpp::QoS(1), std::bind(&Start::getOperator, this, _1));
 }
 
@@ -43,7 +43,8 @@ void Start::setRequestStart(
   response->success = true;
 }
 
-void Start::getOperator(const tier4_external_api_msgs::msg::Operator::ConstSharedPtr message)
+void Start::getOperator(
+  const agnocast::ipc_shared_ptr<const tier4_external_api_msgs::msg::Operator> & message)
 {
   operator_ = message;
 }

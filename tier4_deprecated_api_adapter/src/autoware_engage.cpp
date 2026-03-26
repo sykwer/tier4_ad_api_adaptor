@@ -29,42 +29,41 @@ AutowareEngage::AutowareEngage(const rclcpp::NodeOptions & options)
   using std::placeholders::_1;
   using std::placeholders::_2;
 
-  const auto service_qos = rmw_qos_profile_services_default;
-
   autoware_control_change_ = declare_parameter("autoware_control_change", false);
   callback_group_ = create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive);
 
-  pub_engage_ = create_publisher<EngageStatus>("/api/external/get/engage", rclcpp::QoS(1));
-  srv_engage_ = create_service<EngageService>(
+  pub_engage_ = this->create_publisher<EngageStatus>("/api/external/get/engage", rclcpp::QoS(1));
+  srv_engage_ = this->create_service<EngageService>(
     "/api/external/set/engage", std::bind(&AutowareEngage::on_engage, this, _1, _2));
 
-  sub_operation_mode_state_ = create_subscription<OperationModeState>(
+  sub_operation_mode_state_ = this->create_subscription<OperationModeState>(
     "/api/operation_mode/state", rclcpp::QoS(1).transient_local(),
     std::bind(&AutowareEngage::on_state, this, _1));
-  cli_change_stop_mode_ = create_client<ChangeOperationMode>(
-    "/api/operation_mode/change_to_stop", service_qos, callback_group_);
-  cli_change_autonomous_mode_ = create_client<ChangeOperationMode>(
-    "/api/operation_mode/change_to_autonomous", service_qos, callback_group_);
-  cli_enable_autoware_control_ = create_client<ChangeOperationMode>(
-    "/api/operation_mode/enable_autoware_control", service_qos, callback_group_);
-  cli_disable_autoware_control_ = create_client<ChangeOperationMode>(
-    "/api/operation_mode/disable_autoware_control", service_qos, callback_group_);
+  cli_change_stop_mode_ = this->create_client<ChangeOperationMode>(
+    "/api/operation_mode/change_to_stop", rclcpp::ServicesQoS(), callback_group_);
+  cli_change_autonomous_mode_ = this->create_client<ChangeOperationMode>(
+    "/api/operation_mode/change_to_autonomous", rclcpp::ServicesQoS(), callback_group_);
+  cli_enable_autoware_control_ = this->create_client<ChangeOperationMode>(
+    "/api/operation_mode/enable_autoware_control", rclcpp::ServicesQoS(), callback_group_);
+  cli_disable_autoware_control_ = this->create_client<ChangeOperationMode>(
+    "/api/operation_mode/disable_autoware_control", rclcpp::ServicesQoS(), callback_group_);
 
   state_.mode = OperationModeState::UNKNOWN;
 }
 
-void AutowareEngage::on_state(const OperationModeState & msg)
+void AutowareEngage::on_state(const agnocast::ipc_shared_ptr<const OperationModeState> & msg)
 {
-  state_ = msg;
+  state_ = *msg;
 
-  EngageStatus status;
-  status.stamp = now();
-  status.engage = msg.mode == OperationModeState::AUTONOMOUS;
-  pub_engage_->publish(status);
+  auto status = pub_engage_->borrow_loaned_message();
+  status->stamp = now();
+  status->engage = msg->mode == OperationModeState::AUTONOMOUS;
+  pub_engage_->publish(std::move(status));
 }
 
 void AutowareEngage::on_engage(
-  const EngageService::Request::SharedPtr req, EngageService::Response::SharedPtr res)
+  const agnocast::ipc_shared_ptr<const agnocast::Service<EngageService>::RequestT> & req,
+  agnocast::ipc_shared_ptr<agnocast::Service<EngageService>::ResponseT> & res)
 {
   using tier4_external_api_msgs::msg::ResponseStatus;
   const auto create_response = [](uint16_t code, const std::string & message) {
@@ -74,7 +73,6 @@ void AutowareEngage::on_engage(
     return status;
   };
 
-  const auto request = std::make_shared<ChangeOperationMode::Request>();
   const bool is_autonomous_mode = state_.mode == OperationModeState::AUTONOMOUS;
   const bool is_autoware_control = state_.is_autoware_control_enabled;
 
@@ -84,16 +82,17 @@ void AutowareEngage::on_engage(
   }
 
   if (autoware_control_change_) {
-    const auto client = req->engage ? cli_enable_autoware_control_ : cli_disable_autoware_control_;
-    const auto [status, response] = utils::sync_call<ChangeOperationMode>(client, request);
+    const auto & client =
+      req->engage ? cli_enable_autoware_control_ : cli_disable_autoware_control_;
+    const auto [status, response] = utils::sync_call<ChangeOperationMode>(client);
     if (utils::is_error(status)) {
       res->status = status;
       return;
     }
   }
 
-  const auto client = req->engage ? cli_change_autonomous_mode_ : cli_change_stop_mode_;
-  const auto [status, response] = utils::sync_call<ChangeOperationMode>(client, request);
+  const auto & client = req->engage ? cli_change_autonomous_mode_ : cli_change_stop_mode_;
+  const auto [status, response] = utils::sync_call<ChangeOperationMode>(client);
   if (utils::is_error(status)) {
     res->status = status;
     return;
@@ -104,5 +103,5 @@ void AutowareEngage::on_engage(
 
 }  // namespace tier4_deprecated_api_adapter
 
-#include "rclcpp_components/register_node_macro.hpp"
+#include <rclcpp_components/register_node_macro.hpp>
 RCLCPP_COMPONENTS_REGISTER_NODE(tier4_deprecated_api_adapter::AutowareEngage)

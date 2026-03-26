@@ -19,22 +19,23 @@ namespace tier4_autoware_api_extension
 
 RouteDistance::RouteDistance(const rclcpp::NodeOptions & options) : Node("route_distance", options)
 {
-  sub_route_distance_ = create_subscription<InternalMessage>(
+  sub_route_distance_ = this->create_subscription<InternalMessage>(
     "/tier4_api/utils/path_distance_calculator/distance", 1,
     std::bind(&RouteDistance::on_message, this, std::placeholders::_1));
 
-  pub_route_distance_ = create_publisher<ExternalMessage>("/api/external/get/route_distance", 1);
+  pub_route_distance_ =
+    this->create_publisher<ExternalMessage>("/api/external/get/route_distance", 1);
 }
 
-void RouteDistance::on_message(const InternalMessage & internal)
+void RouteDistance::on_message(const agnocast::ipc_shared_ptr<const InternalMessage> & internal)
 {
-  ExternalMessage external;
-  external.stamp = internal.stamp;
-  external.remaining_distance = internal.data;
-  pub_route_distance_->publish(external);
+  auto external = pub_route_distance_->borrow_loaned_message();
+  external->stamp = internal->stamp;
+  external->remaining_distance = internal->data;
+  pub_route_distance_->publish(std::move(external));
 }
 
 }  // namespace tier4_autoware_api_extension
 
-#include "rclcpp_components/register_node_macro.hpp"
+#include <rclcpp_components/register_node_macro.hpp>
 RCLCPP_COMPONENTS_REGISTER_NODE(tier4_autoware_api_extension::RouteDistance)

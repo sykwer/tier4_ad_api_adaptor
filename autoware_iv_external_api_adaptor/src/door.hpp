@@ -15,6 +15,7 @@
 #ifndef DOOR_HPP_
 #define DOOR_HPP_
 
+#include "agnocast/agnocast.hpp"
 #include "rclcpp/rclcpp.hpp"
 #include "tier4_api_utils/tier4_api_utils.hpp"
 
@@ -25,7 +26,7 @@
 namespace external_api
 {
 
-class Door : public rclcpp::Node
+class Door : public agnocast::Node
 {
 public:
   explicit Door(const rclcpp::NodeOptions & options);
@@ -35,15 +36,15 @@ private:
   rclcpp::CallbackGroup::SharedPtr group_;
   tier4_api_utils::Service<tier4_external_api_msgs::srv::SetDoor>::SharedPtr srv_;
   tier4_api_utils::Client<tier4_external_api_msgs::srv::SetDoor>::SharedPtr cli_;
-  rclcpp::Publisher<tier4_external_api_msgs::msg::DoorStatus>::SharedPtr pub_door_status_;
-  rclcpp::Subscription<tier4_api_msgs::msg::DoorStatus>::SharedPtr sub_door_status_;
+  agnocast::Publisher<tier4_external_api_msgs::msg::DoorStatus>::SharedPtr pub_door_status_;
+  agnocast::Subscription<tier4_api_msgs::msg::DoorStatus>::SharedPtr sub_door_status_;
 
   // ros callback
   void setDoor(
     const tier4_external_api_msgs::srv::SetDoor::Request::SharedPtr request,
     const tier4_external_api_msgs::srv::SetDoor::Response::SharedPtr response);
 
-  void getDoorStatus(const tier4_api_msgs::msg::DoorStatus::SharedPtr message);
+  void getDoorStatus(const agnocast::ipc_shared_ptr<const tier4_api_msgs::msg::DoorStatus> & message);
 };
 
 }  // namespace external_api

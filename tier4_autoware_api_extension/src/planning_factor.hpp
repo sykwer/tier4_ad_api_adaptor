@@ -15,6 +15,7 @@
 #ifndef PLANNING_FACTOR_HPP_
 #define PLANNING_FACTOR_HPP_
 
+#include <agnocast/agnocast.hpp>
 #include <rclcpp/rclcpp.hpp>
 
 #include <autoware_internal_planning_msgs/msg/planning_factor_array.hpp>
@@ -28,17 +29,17 @@ namespace tier4_autoware_api_extension
 using ExternalArray = tier4_external_api_msgs::msg::PlanningFactorArray;
 using InternalArray = autoware_internal_planning_msgs::msg::PlanningFactorArray;
 
-class PlanningFactor : public rclcpp::Node
+class PlanningFactor : public agnocast::Node
 {
 public:
   explicit PlanningFactor(const rclcpp::NodeOptions & options);
 
 private:
   void on_timer();
-  rclcpp::TimerBase::SharedPtr timer_;
-  rclcpp::Publisher<ExternalArray>::SharedPtr pub_planning_factors_;
-  std::vector<rclcpp::Subscription<InternalArray>::SharedPtr> sub_planning_factors_;
-  std::vector<InternalArray::ConstSharedPtr> factors_;
+  agnocast::TimerBase::SharedPtr timer_;
+  agnocast::Publisher<ExternalArray>::SharedPtr pub_planning_factors_;
+  std::vector<agnocast::Subscription<InternalArray>::SharedPtr> sub_planning_factors_;
+  std::vector<agnocast::ipc_shared_ptr<const InternalArray>> factors_;
 
   double timeout_;
 };

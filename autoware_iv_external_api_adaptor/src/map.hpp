@@ -15,6 +15,7 @@
 #ifndef MAP_HPP_
 #define MAP_HPP_
 
+#include "agnocast/agnocast.hpp"
 #include "rclcpp/rclcpp.hpp"
 #include "tier4_api_utils/tier4_api_utils.hpp"
 
@@ -24,7 +25,7 @@
 namespace external_api
 {
 
-class Map : public rclcpp::Node
+class Map : public agnocast::Node
 {
 public:
   explicit Map(const rclcpp::NodeOptions & options);
@@ -37,11 +38,12 @@ private:
   rclcpp::CallbackGroup::SharedPtr group_;
   tier4_api_utils::Service<GetTextFile>::SharedPtr srv_lanelet_xml_;
   tier4_api_utils::Client<GetTextFile>::SharedPtr cli_lanelet_xml_;
-  rclcpp::Publisher<MapHash>::SharedPtr pub_map_info_;
-  rclcpp::Subscription<MapHash>::SharedPtr sub_map_info_;
+  agnocast::Publisher<MapHash>::SharedPtr pub_map_info_;
+  agnocast::Subscription<MapHash>::SharedPtr sub_map_info_;
 
   // ros callback
-  void getMapHash(const tier4_external_api_msgs::msg::MapHash::SharedPtr message);
+  void getMapHash(
+    const agnocast::ipc_shared_ptr<const tier4_external_api_msgs::msg::MapHash> & message);
   void getLaneletXml(
     const tier4_external_api_msgs::srv::GetTextFile::Request::SharedPtr request,
     const tier4_external_api_msgs::srv::GetTextFile::Response::SharedPtr response);

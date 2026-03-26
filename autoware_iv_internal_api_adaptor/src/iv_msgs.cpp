@@ -22,48 +22,55 @@ IVMsgs::IVMsgs(const rclcpp::NodeOptions & options) : Node("external_api_iv_msgs
 {
   using std::placeholders::_1;
 
-  pub_state_ = create_publisher<AutowareStateOutput>("/api/iv_msgs/autoware/state", rclcpp::QoS(1));
-  sub_state_ = create_subscription<AutowareStateInput>(
+  pub_state_ =
+    this->create_publisher<AutowareStateOutput>("/api/iv_msgs/autoware/state", rclcpp::QoS(1));
+  sub_state_ = this->create_subscription<AutowareStateInput>(
     "/autoware/state", rclcpp::QoS(1), std::bind(&IVMsgs::onState, this, _1));
-  sub_emergency_ = create_subscription<EmergencyStateInput>(
+  sub_emergency_ = this->create_subscription<EmergencyStateInput>(
     "/system/fail_safe/mrm_state", rclcpp::QoS(1), std::bind(&IVMsgs::onEmergency, this, _1));
 
-  pub_trajectory_ = create_publisher<TrajectoryOutput>(
+  pub_trajectory_ = this->create_publisher<TrajectoryOutput>(
     "/api/iv_msgs/planning/scenario_planning/trajectory", rclcpp::QoS(1));
-  sub_trajectory_ = create_subscription<TrajectoryInput>(
+  sub_trajectory_ = this->create_subscription<TrajectoryInput>(
     "/planning/trajectory", rclcpp::QoS(1), std::bind(&IVMsgs::onTrajectory, this, _1));
 
-  pub_dynamic_objects_ = create_publisher<DynamicObjectsOutput>(
+  pub_dynamic_objects_ = this->create_publisher<DynamicObjectsOutput>(
     "/api/iv_msgs/perception/object_recognition/tracking/objects", rclcpp::QoS(1));
-  sub_tracked_objects_ = create_subscription<TrackedObjectsInput>(
+  sub_tracked_objects_ = this->create_subscription<TrackedObjectsInput>(
     "/perception/object_recognition/tracking/objects", rclcpp::QoS(1),
     std::bind(&IVMsgs::onTrackedObjects, this, _1));
 
   is_emergency_ = false;
 }
 
-void IVMsgs::onState(const AutowareStateInput::ConstSharedPtr message)
+void IVMsgs::onState(const agnocast::ipc_shared_ptr<const AutowareStateInput> & message)
 {
   auto state = tier4_auto_msgs_converter::convert(*message);
   if (is_emergency_) {
     state.state = AutowareStateOutput::EMERGENCY;
   }
-  pub_state_->publish(state);
+  auto loaned = pub_state_->borrow_loaned_message();
+  *loaned = state;
+  pub_state_->publish(std::move(loaned));
 }
 
-void IVMsgs::onEmergency(const EmergencyStateInput::ConstSharedPtr message)
+void IVMsgs::onEmergency(const agnocast::ipc_shared_ptr<const EmergencyStateInput> & message)
 {
   is_emergency_ = message->state != EmergencyStateInput::NORMAL;
 }
 
-void IVMsgs::onTrajectory(const TrajectoryInput::ConstSharedPtr message)
+void IVMsgs::onTrajectory(const agnocast::ipc_shared_ptr<const TrajectoryInput> & message)
 {
-  pub_trajectory_->publish(tier4_auto_msgs_converter::convert(*message));
+  auto loaned = pub_trajectory_->borrow_loaned_message();
+  *loaned = tier4_auto_msgs_converter::convert(*message);
+  pub_trajectory_->publish(std::move(loaned));
 }
 
-void IVMsgs::onTrackedObjects(const TrackedObjectsInput::ConstSharedPtr message)
+void IVMsgs::onTrackedObjects(const agnocast::ipc_shared_ptr<const TrackedObjectsInput> & message)
 {
-  pub_dynamic_objects_->publish(tier4_auto_msgs_converter::convert(*message));
+  auto loaned = pub_dynamic_objects_->borrow_loaned_message();
+  *loaned = tier4_auto_msgs_converter::convert(*message);
+  pub_dynamic_objects_->publish(std::move(loaned));
 }
 
 }  // namespace internal_api

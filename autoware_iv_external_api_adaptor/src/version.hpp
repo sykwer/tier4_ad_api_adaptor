@@ -15,6 +15,7 @@
 #ifndef VERSION_HPP_
 #define VERSION_HPP_
 
+#include "agnocast/agnocast.hpp"
 #include "rclcpp/rclcpp.hpp"
 #include "tier4_api_utils/tier4_api_utils.hpp"
 
@@ -23,7 +24,7 @@
 namespace external_api
 {
 
-class Version : public rclcpp::Node
+class Version : public agnocast::Node
 {
 public:
   explicit Version(const rclcpp::NodeOptions & options);

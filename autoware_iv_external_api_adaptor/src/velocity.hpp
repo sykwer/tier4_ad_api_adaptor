@@ -15,6 +15,7 @@
 #ifndef VELOCITY_HPP_
 #define VELOCITY_HPP_
 
+#include "agnocast/agnocast.hpp"
 #include "rclcpp/rclcpp.hpp"
 #include "tier4_api_utils/tier4_api_utils.hpp"
 
@@ -24,7 +25,7 @@
 namespace external_api
 {
 
-class Velocity : public rclcpp::Node
+class Velocity : public agnocast::Node
 {
 public:
   explicit Velocity(const rclcpp::NodeOptions & options);

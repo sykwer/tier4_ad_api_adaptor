@@ -35,14 +35,16 @@ Operator::Operator(const rclcpp::NodeOptions & options) : Node("external_api_ope
   cli_set_observer_ = proxy.create_client<tier4_external_api_msgs::srv::SetObserver>(
     "/api/autoware/set/observer", rmw_qos_profile_services_default);
 
-  pub_get_operator_ = create_publisher<tier4_external_api_msgs::msg::Operator>(
+  pub_get_operator_ = this->create_publisher<tier4_external_api_msgs::msg::Operator>(
     "/api/external/get/operator", rclcpp::QoS(1));
-  pub_get_observer_ = create_publisher<tier4_external_api_msgs::msg::Observer>(
+  pub_get_observer_ = this->create_publisher<tier4_external_api_msgs::msg::Observer>(
     "/api/external/get/observer", rclcpp::QoS(1));
-  sub_get_operator_ = create_subscription<tier4_external_api_msgs::msg::Operator>(
-    "/api/autoware/get/operator", rclcpp::QoS(1), std::bind(&Operator::onOperator, this, _1));
-  sub_get_observer_ = create_subscription<tier4_external_api_msgs::msg::Observer>(
-    "/api/autoware/get/observer", rclcpp::QoS(1), std::bind(&Operator::onObserver, this, _1));
+  sub_get_operator_ = this->create_subscription<tier4_external_api_msgs::msg::Operator>(
+    "/api/autoware/get/operator", rclcpp::QoS(1),
+    std::bind(&Operator::onOperator, this, _1));
+  sub_get_observer_ = this->create_subscription<tier4_external_api_msgs::msg::Observer>(
+    "/api/autoware/get/observer", rclcpp::QoS(1),
+    std::bind(&Operator::onObserver, this, _1));
 }
 
 void Operator::setOperator(
@@ -69,14 +71,20 @@ void Operator::setObserver(
   response->status = resp->status;
 }
 
-void Operator::onOperator(const tier4_external_api_msgs::msg::Operator::ConstSharedPtr message)
+void Operator::onOperator(
+  const agnocast::ipc_shared_ptr<const tier4_external_api_msgs::msg::Operator> & message)
 {
-  pub_get_operator_->publish(*message);
+  auto loaned = pub_get_operator_->borrow_loaned_message();
+  *loaned = *message;
+  pub_get_operator_->publish(std::move(loaned));
 }
 
-void Operator::onObserver(const tier4_external_api_msgs::msg::Observer::ConstSharedPtr message)
+void Operator::onObserver(
+  const agnocast::ipc_shared_ptr<const tier4_external_api_msgs::msg::Observer> & message)
 {
-  pub_get_observer_->publish(*message);
+  auto loaned = pub_get_observer_->borrow_loaned_message();
+  *loaned = *message;
+  pub_get_observer_->publish(std::move(loaned));
 }
 
 }  // namespace external_api

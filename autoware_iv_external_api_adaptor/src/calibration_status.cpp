@@ -38,17 +38,17 @@ CalibrationStatus::CalibrationStatus(const rclcpp::NodeOptions & options)
 
   using namespace std::literals::chrono_literals;
 
-  pub_calibration_status_ = create_publisher<tier4_external_api_msgs::msg::CalibrationStatusArray>(
-    "/api/external/get/calibration_status", rclcpp::QoS(1));
-  timer_ =
-    rclcpp::create_timer(this, get_clock(), 200ms, std::bind(&CalibrationStatus::onTimer, this));
+  pub_calibration_status_ =
+    this->create_publisher<tier4_external_api_msgs::msg::CalibrationStatusArray>(
+      "/api/external/get/calibration_status", rclcpp::QoS(1));
+  timer_ = this->create_wall_timer(200ms, std::bind(&CalibrationStatus::onTimer, this));
 
   sub_accel_brake_map_calibration_status_ =
-    create_subscription<tier4_external_api_msgs::msg::CalibrationStatus>(
+    this->create_subscription<tier4_external_api_msgs::msg::CalibrationStatus>(
       "/accel_brake_map_calibrator/output/calibration_status", rclcpp::QoS(1),
-      [this](const tier4_external_api_msgs::msg::CalibrationStatus::ConstSharedPtr msg) {
-        accel_brake_map_status_ = msg;
-      });
+      [this](
+        const agnocast::ipc_shared_ptr<const tier4_external_api_msgs::msg::CalibrationStatus> &
+          msg) { accel_brake_map_status_ = msg; });
 }
 
 void CalibrationStatus::onTimer()
@@ -56,13 +56,15 @@ void CalibrationStatus::onTimer()
   tier4_external_api_msgs::msg::CalibrationStatusArray calibration_status;
 
   calibration_status.stamp = now();
-  if (accel_brake_map_status_ != nullptr) {
+  if (accel_brake_map_status_) {
     calibration_status.status_array.emplace_back(*accel_brake_map_status_);
-    accel_brake_map_status_ = nullptr;
+    accel_brake_map_status_.reset();
   }
 
   if (!calibration_status.status_array.empty()) {
-    pub_calibration_status_->publish(calibration_status);
+    auto loaned = pub_calibration_status_->borrow_loaned_message();
+    *loaned = calibration_status;
+    pub_calibration_status_->publish(std::move(loaned));
   }
 }
 

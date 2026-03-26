@@ -15,6 +15,7 @@
 #ifndef CPU_USAGE_HPP_
 #define CPU_USAGE_HPP_
 
+#include "agnocast/agnocast.hpp"
 #include "rclcpp/rclcpp.hpp"
 #include "tier4_api_utils/tier4_api_utils.hpp"
 
@@ -24,14 +25,14 @@
 namespace external_api
 {
 
-class CpuUsage : public rclcpp::Node
+class CpuUsage : public agnocast::Node
 {
 public:
   explicit CpuUsage(const rclcpp::NodeOptions & options);
 
 private:
-  rclcpp::Publisher<tier4_external_api_msgs::msg::CpuUsage>::SharedPtr pub_cpu_usage_;
-  rclcpp::Subscription<tier4_external_api_msgs::msg::CpuUsage>::SharedPtr sub_cpu_usage_;
+  agnocast::Publisher<tier4_external_api_msgs::msg::CpuUsage>::SharedPtr pub_cpu_usage_;
+  agnocast::Subscription<tier4_external_api_msgs::msg::CpuUsage>::SharedPtr sub_cpu_usage_;
 };
 
 }  // namespace external_api

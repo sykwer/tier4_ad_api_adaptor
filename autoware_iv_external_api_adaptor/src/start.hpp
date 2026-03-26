@@ -15,6 +15,7 @@
 #ifndef START_HPP_
 #define START_HPP_
 
+#include "agnocast/agnocast.hpp"
 #include "rclcpp/rclcpp.hpp"
 #include "tier4_api_utils/tier4_api_utils.hpp"
 
@@ -24,7 +25,7 @@
 namespace external_api
 {
 
-class Start : public rclcpp::Node
+class Start : public agnocast::Node
 {
 public:
   explicit Start(const rclcpp::NodeOptions & options);
@@ -35,16 +36,17 @@ private:
 
   // ros interface
   tier4_api_utils::Service<Trigger>::SharedPtr srv_set_request_start_;
-  rclcpp::Subscription<Operator>::SharedPtr sub_get_operator_;
+  agnocast::Subscription<Operator>::SharedPtr sub_get_operator_;
 
   // ros callback
   void setRequestStart(
     const std_srvs::srv::Trigger::Request::SharedPtr request,
     const std_srvs::srv::Trigger::Response::SharedPtr response);
-  void getOperator(const tier4_external_api_msgs::msg::Operator::ConstSharedPtr message);
+  void getOperator(
+    const agnocast::ipc_shared_ptr<const tier4_external_api_msgs::msg::Operator> & message);
 
   // class state
-  tier4_external_api_msgs::msg::Operator::ConstSharedPtr operator_;
+  agnocast::ipc_shared_ptr<const tier4_external_api_msgs::msg::Operator> operator_;
 };
 
 }  // namespace external_api

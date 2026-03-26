@@ -17,6 +17,8 @@
 
 #include "response.hpp"
 
+#include <agnocast/agnocast.hpp>
+
 #include <chrono>
 #include <utility>
 
@@ -26,21 +28,22 @@ namespace tier4_deprecated_api_adapter::utils
 using ResponseStatus = tier4_external_api_msgs::msg::ResponseStatus;
 
 template <typename ServiceT>
-std::pair<ResponseStatus, typename ServiceT::Response::SharedPtr> sync_call(
-  typename rclcpp::Client<ServiceT>::SharedPtr client,
-  const typename ServiceT::Request::SharedPtr & request,
+std::pair<ResponseStatus, agnocast::ipc_shared_ptr<typename agnocast::Client<ServiceT>::ResponseT>>
+sync_call(
+  const typename agnocast::Client<ServiceT>::SharedPtr & client,
   const std::chrono::nanoseconds & timeout = std::chrono::seconds(2))
 {
   if (!client->service_is_ready()) {
-    return {response_error("Internal service is not available."), nullptr};
+    return {response_error("Internal service is not available."), {}};
   }
 
-  auto future = client->async_send_request(request);
-  if (future.wait_for(timeout) != std::future_status::ready) {
-    return {response_error("Internal service has timed out."), nullptr};
+  auto request = client->borrow_loaned_request();
+  auto future_and_id = client->async_send_request(std::move(request));
+  if (future_and_id.future.wait_for(timeout) != std::future_status::ready) {
+    return {response_error("Internal service has timed out."), {}};
   }
 
-  return {response_success(), future.get()};
+  return {response_success(), future_and_id.future.get()};
 }
 
 }  // namespace tier4_deprecated_api_adapter::utils

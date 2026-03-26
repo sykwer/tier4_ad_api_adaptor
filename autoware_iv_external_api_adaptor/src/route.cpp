@@ -37,7 +37,7 @@ Route::Route(const rclcpp::NodeOptions & options) : Node("external_api_route", o
     srv_clear_route_ = proxy.create_service<tier4_external_api_msgs::srv::ClearRoute>(
       "/api/external/set/clear_route", std::bind(&Route::clearRoute, this, _1, _2),
       rmw_qos_profile_services_default, group_);
-    pub_get_route_ = create_publisher<tier4_external_api_msgs::msg::Route>(
+    pub_get_route_ = this->create_publisher<tier4_external_api_msgs::msg::Route>(
       "/api/external/get/route", rclcpp::QoS(1).transient_local());
   }
 
@@ -88,7 +88,9 @@ void Route::clearRoute(
 void Route::onRoute(const autoware::adapi_specs::routing::Route::Message::ConstSharedPtr message)
 {
   if (!message->data.empty()) {
-    pub_get_route_->publish(converter::convert(*message));
+    auto loaned = pub_get_route_->borrow_loaned_message();
+    *loaned = converter::convert(*message);
+    pub_get_route_->publish(std::move(loaned));
   }
 }
 

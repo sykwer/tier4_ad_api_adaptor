@@ -15,6 +15,7 @@
 #ifndef AUTOWARE_ENGAGE_HPP_
 #define AUTOWARE_ENGAGE_HPP_
 
+#include <agnocast/agnocast.hpp>
 #include <rclcpp/rclcpp.hpp>
 
 #include <autoware_adapi_v1_msgs/msg/operation_mode_state.hpp>
@@ -30,28 +31,29 @@ using EngageStatus = tier4_external_api_msgs::msg::EngageStatus;
 using ChangeOperationMode = autoware_adapi_v1_msgs::srv::ChangeOperationMode;
 using OperationModeState = autoware_adapi_v1_msgs::msg::OperationModeState;
 
-class AutowareEngage : public rclcpp::Node
+class AutowareEngage : public agnocast::Node
 {
 public:
   explicit AutowareEngage(const rclcpp::NodeOptions & options);
 
 private:
   // TIER IV API
-  rclcpp::Publisher<EngageStatus>::SharedPtr pub_engage_;
-  rclcpp::Service<EngageService>::SharedPtr srv_engage_;
+  agnocast::Publisher<EngageStatus>::SharedPtr pub_engage_;
+  agnocast::Service<EngageService>::SharedPtr srv_engage_;
 
   // AD API
   rclcpp::CallbackGroup::SharedPtr callback_group_;
-  rclcpp::Subscription<OperationModeState>::SharedPtr sub_operation_mode_state_;
-  rclcpp::Client<ChangeOperationMode>::SharedPtr cli_change_stop_mode_;
-  rclcpp::Client<ChangeOperationMode>::SharedPtr cli_change_autonomous_mode_;
-  rclcpp::Client<ChangeOperationMode>::SharedPtr cli_enable_autoware_control_;
-  rclcpp::Client<ChangeOperationMode>::SharedPtr cli_disable_autoware_control_;
+  agnocast::Subscription<OperationModeState>::SharedPtr sub_operation_mode_state_;
+  agnocast::Client<ChangeOperationMode>::SharedPtr cli_change_stop_mode_;
+  agnocast::Client<ChangeOperationMode>::SharedPtr cli_change_autonomous_mode_;
+  agnocast::Client<ChangeOperationMode>::SharedPtr cli_enable_autoware_control_;
+  agnocast::Client<ChangeOperationMode>::SharedPtr cli_disable_autoware_control_;
 
   // Callbacks.
-  void on_state(const OperationModeState & msg);
+  void on_state(const agnocast::ipc_shared_ptr<const OperationModeState> & msg);
   void on_engage(
-    const EngageService::Request::SharedPtr req, EngageService::Response::SharedPtr res);
+    const agnocast::ipc_shared_ptr<const agnocast::Service<EngageService>::RequestT> & req,
+    agnocast::ipc_shared_ptr<agnocast::Service<EngageService>::ResponseT> & res);
 
   bool autoware_control_change_;
   OperationModeState state_;

@@ -76,60 +76,65 @@ VehicleStatus::VehicleStatus(const rclcpp::NodeOptions & options)
 {
   using namespace std::literals::chrono_literals;
 
-  pub_status_ = create_publisher<tier4_external_api_msgs::msg::VehicleStatusStamped>(
+  pub_status_ = this->create_publisher<tier4_external_api_msgs::msg::VehicleStatusStamped>(
     "/api/external/get/vehicle/status", rclcpp::QoS(1));
-  timer_ = rclcpp::create_timer(this, get_clock(), 200ms, std::bind(&VehicleStatus::onTimer, this));
+  timer_ = this->create_wall_timer(200ms, std::bind(&VehicleStatus::onTimer, this));
 
-  sub_velocity_ = create_subscription<autoware_vehicle_msgs::msg::VelocityReport>(
+  sub_velocity_ = this->create_subscription<autoware_vehicle_msgs::msg::VelocityReport>(
     "/vehicle/status/velocity_status", rclcpp::QoS(1),
-    [this](const autoware_vehicle_msgs::msg::VelocityReport::ConstSharedPtr msg) {
+    [this](
+      const agnocast::ipc_shared_ptr<const autoware_vehicle_msgs::msg::VelocityReport> & msg) {
       velocity_ = msg;
     });
-  sub_steering_ = create_subscription<autoware_vehicle_msgs::msg::SteeringReport>(
+  sub_steering_ = this->create_subscription<autoware_vehicle_msgs::msg::SteeringReport>(
     "/vehicle/status/steering_status", rclcpp::QoS(1),
-    [this](const autoware_vehicle_msgs::msg::SteeringReport::ConstSharedPtr msg) {
+    [this](
+      const agnocast::ipc_shared_ptr<const autoware_vehicle_msgs::msg::SteeringReport> & msg) {
       steering_ = msg;
     });
-  sub_turn_indicators_ = create_subscription<autoware_vehicle_msgs::msg::TurnIndicatorsReport>(
-    "/vehicle/status/turn_indicators_status", rclcpp::QoS(1),
-    [this](const autoware_vehicle_msgs::msg::TurnIndicatorsReport::ConstSharedPtr msg) {
-      turn_indicators_ = msg;
-    });
-  sub_hazard_lights_ = create_subscription<autoware_vehicle_msgs::msg::HazardLightsReport>(
-    "/vehicle/status/hazard_lights_status", rclcpp::QoS(1),
-    [this](const autoware_vehicle_msgs::msg::HazardLightsReport::ConstSharedPtr msg) {
-      hazard_lights_ = msg;
-    });
-  sub_gear_shift_ = create_subscription<autoware_vehicle_msgs::msg::GearReport>(
+  sub_turn_indicators_ =
+    this->create_subscription<autoware_vehicle_msgs::msg::TurnIndicatorsReport>(
+      "/vehicle/status/turn_indicators_status", rclcpp::QoS(1),
+      [this](const agnocast::ipc_shared_ptr<
+             const autoware_vehicle_msgs::msg::TurnIndicatorsReport> & msg) {
+        turn_indicators_ = msg;
+      });
+  sub_hazard_lights_ =
+    this->create_subscription<autoware_vehicle_msgs::msg::HazardLightsReport>(
+      "/vehicle/status/hazard_lights_status", rclcpp::QoS(1),
+      [this](
+        const agnocast::ipc_shared_ptr<const autoware_vehicle_msgs::msg::HazardLightsReport> &
+          msg) { hazard_lights_ = msg; });
+  sub_gear_shift_ = this->create_subscription<autoware_vehicle_msgs::msg::GearReport>(
     "/vehicle/status/gear_status", rclcpp::QoS(1),
-    [this](const autoware_vehicle_msgs::msg::GearReport::ConstSharedPtr msg) {
+    [this](const agnocast::ipc_shared_ptr<const autoware_vehicle_msgs::msg::GearReport> & msg) {
       gear_shift_ = msg;
     });
 
-  pub_cmd_ = create_publisher<tier4_external_api_msgs::msg::VehicleCommandStamped>(
+  pub_cmd_ = this->create_publisher<tier4_external_api_msgs::msg::VehicleCommandStamped>(
     "/api/external/get/command/selected/vehicle", rclcpp::QoS(1));
-  sub_cmd_ = create_subscription<autoware_control_msgs::msg::Control>(
+  sub_cmd_ = this->create_subscription<autoware_control_msgs::msg::Control>(
     "/control/command/control_cmd", rclcpp::QoS(1),
-    [this](const autoware_control_msgs::msg::Control::ConstSharedPtr msg) {
-      tier4_external_api_msgs::msg::VehicleCommandStamped cmd;
-      cmd.stamp = msg->stamp;
-      cmd.command.velocity = msg->longitudinal.velocity;
-      cmd.command.acceleration = msg->longitudinal.acceleration;
-      pub_cmd_->publish(cmd);
+    [this](const agnocast::ipc_shared_ptr<const autoware_control_msgs::msg::Control> & msg) {
+      auto cmd = pub_cmd_->borrow_loaned_message();
+      cmd->stamp = msg->stamp;
+      cmd->command.velocity = msg->longitudinal.velocity;
+      cmd->command.acceleration = msg->longitudinal.acceleration;
+      pub_cmd_->publish(std::move(cmd));
     });
 }
 
 void VehicleStatus::onTimer()
 {
   const auto subscriptions = {
-    std::make_pair(std::static_pointer_cast<const void>(velocity_), "velocity"),
-    std::make_pair(std::static_pointer_cast<const void>(steering_), "steering"),
-    std::make_pair(std::static_pointer_cast<const void>(turn_indicators_), "turn_indicators"),
-    std::make_pair(std::static_pointer_cast<const void>(hazard_lights_), "hazard_lights_"),
-    std::make_pair(std::static_pointer_cast<const void>(gear_shift_), "gear_shift")};
+    std::make_pair(static_cast<bool>(velocity_), "velocity"),
+    std::make_pair(static_cast<bool>(steering_), "steering"),
+    std::make_pair(static_cast<bool>(turn_indicators_), "turn_indicators"),
+    std::make_pair(static_cast<bool>(hazard_lights_), "hazard_lights_"),
+    std::make_pair(static_cast<bool>(gear_shift_), "gear_shift")};
 
-  for (const auto & [pointer, topic] : subscriptions) {
-    if (!pointer) {
+  for (const auto & [received, topic] : subscriptions) {
+    if (!received) {
       RCLCPP_WARN_THROTTLE(
         get_logger(), *get_clock(), 5000, "The %s topic is not subscribed", topic);
       return;
@@ -138,15 +143,15 @@ void VehicleStatus::onTimer()
 
   using namespace tier4_auto_msgs_converter;  // NOLINT (for overload)
   try {
-    tier4_external_api_msgs::msg::VehicleStatusStamped msg;
-    msg.stamp = now();
-    msg.status.twist.linear.x = velocity_->longitudinal_velocity;
-    msg.status.twist.linear.y = velocity_->lateral_velocity;
-    msg.status.twist.angular.z = velocity_->heading_rate;
-    msg.status.steering.data = convert(*steering_).data;
-    msg.status.turn_signal = convert(convert(*turn_indicators_, *hazard_lights_));
-    msg.status.gear_shift = convert(convert(*gear_shift_).shift);
-    pub_status_->publish(msg);
+    auto msg = pub_status_->borrow_loaned_message();
+    msg->stamp = now();
+    msg->status.twist.linear.x = velocity_->longitudinal_velocity;
+    msg->status.twist.linear.y = velocity_->lateral_velocity;
+    msg->status.twist.angular.z = velocity_->heading_rate;
+    msg->status.steering.data = convert(*steering_).data;
+    msg->status.turn_signal = convert(convert(*turn_indicators_, *hazard_lights_));
+    msg->status.gear_shift = convert(convert(*gear_shift_).shift);
+    pub_status_->publish(std::move(msg));
   } catch (const std::out_of_range & exception) {
     RCLCPP_ERROR(get_logger(), exception.what());
   }

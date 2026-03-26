@@ -17,6 +17,7 @@
 
 #include "tier4_api_utils/tier4_api_utils.hpp"
 
+#include <agnocast/agnocast.hpp>
 #include <rclcpp/rclcpp.hpp>
 
 #include "tier4_external_api_msgs/msg/cpu_temperature.hpp"
@@ -34,7 +35,7 @@
 namespace external_api
 {
 
-class SystemMonitor : public rclcpp::Node
+class SystemMonitor : public agnocast::Node
 {
 public:
   explicit SystemMonitor(const rclcpp::NodeOptions & options);
@@ -45,14 +46,15 @@ private:
 
   std::map<std::string, tier4_external_api_msgs::msg::SystemMonitor> msg_system_monitor_;
 
-  rclcpp::Publisher<tier4_external_api_msgs::msg::SystemMonitor>::SharedPtr pub_system_monitor_;
+  agnocast::Publisher<tier4_external_api_msgs::msg::SystemMonitor>::SharedPtr pub_system_monitor_;
 
-  rclcpp::Subscription<tier4_external_api_msgs::msg::CpuTemperature>::SharedPtr
+  agnocast::Subscription<tier4_external_api_msgs::msg::CpuTemperature>::SharedPtr
     sub_cpu_temperature_;
-  rclcpp::Subscription<tier4_external_api_msgs::msg::MemoryStatus>::SharedPtr sub_memory_status_;
-  rclcpp::Subscription<tier4_external_api_msgs::msg::GpuStatus>::SharedPtr sub_gpu_status_;
-  rclcpp::Subscription<tier4_external_api_msgs::msg::NetworkStatus>::SharedPtr sub_network_status_;
-  rclcpp::Subscription<tier4_external_api_msgs::msg::HddStatus>::SharedPtr sub_hdd_status_;
+  agnocast::Subscription<tier4_external_api_msgs::msg::MemoryStatus>::SharedPtr sub_memory_status_;
+  agnocast::Subscription<tier4_external_api_msgs::msg::GpuStatus>::SharedPtr sub_gpu_status_;
+  agnocast::Subscription<tier4_external_api_msgs::msg::NetworkStatus>::SharedPtr
+    sub_network_status_;
+  agnocast::Subscription<tier4_external_api_msgs::msg::HddStatus>::SharedPtr sub_hdd_status_;
 };
 
 }  // namespace external_api

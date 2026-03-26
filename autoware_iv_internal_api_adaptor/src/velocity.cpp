@@ -27,13 +27,16 @@ Velocity::Velocity(const rclcpp::NodeOptions & options) : Node("external_api_vel
   srv_velocity_ = proxy.create_service<tier4_external_api_msgs::srv::SetVelocityLimit>(
     "/api/autoware/set/velocity_limit", std::bind(&Velocity::setVelocityLimit, this, _1, _2));
 
-  pub_api_velocity_ = create_publisher<autoware_internal_planning_msgs::msg::VelocityLimit>(
-    "/api/autoware/get/velocity_limit", rclcpp::QoS(1).transient_local());
-  pub_planning_velocity_ = create_publisher<autoware_internal_planning_msgs::msg::VelocityLimit>(
-    "/planning/scenario_planning/max_velocity_default", rclcpp::QoS(1).transient_local());
-  sub_planning_velocity_ = create_subscription<autoware_internal_planning_msgs::msg::VelocityLimit>(
-    "/planning/scenario_planning/current_max_velocity", rclcpp::QoS(1).transient_local(),
-    std::bind(&Velocity::onVelocityLimit, this, _1));
+  pub_api_velocity_ =
+    this->create_publisher<autoware_internal_planning_msgs::msg::VelocityLimit>(
+      "/api/autoware/get/velocity_limit", rclcpp::QoS(1).transient_local());
+  pub_planning_velocity_ =
+    this->create_publisher<autoware_internal_planning_msgs::msg::VelocityLimit>(
+      "/planning/scenario_planning/max_velocity_default", rclcpp::QoS(1).transient_local());
+  sub_planning_velocity_ =
+    this->create_subscription<autoware_internal_planning_msgs::msg::VelocityLimit>(
+      "/planning/scenario_planning/current_max_velocity", rclcpp::QoS(1).transient_local(),
+      std::bind(&Velocity::onVelocityLimit, this, _1));
 
   is_ready_ = false;
   velocity_limit_ = 0.0;
@@ -64,7 +67,7 @@ void Velocity::setVelocityLimit(
 }
 
 void Velocity::onVelocityLimit(
-  const autoware_internal_planning_msgs::msg::VelocityLimit::SharedPtr msg)
+  const agnocast::ipc_shared_ptr<const autoware_internal_planning_msgs::msg::VelocityLimit> & msg)
 {
   // store the velocity for releasing the stop
   if (kVelocityEpsilon < msg->max_velocity) {
@@ -76,18 +79,18 @@ void Velocity::onVelocityLimit(
 
 void Velocity::publishApiVelocity(double velocity)
 {
-  autoware_internal_planning_msgs::msg::VelocityLimit msg;
-  msg.stamp = now();
-  msg.max_velocity = velocity;
-  pub_api_velocity_->publish(msg);
+  auto msg = pub_api_velocity_->borrow_loaned_message();
+  msg->stamp = now();
+  msg->max_velocity = velocity;
+  pub_api_velocity_->publish(std::move(msg));
 }
 
 void Velocity::publishPlanningVelocity(double velocity)
 {
-  autoware_internal_planning_msgs::msg::VelocityLimit msg;
-  msg.stamp = now();
-  msg.max_velocity = velocity;
-  pub_planning_velocity_->publish(msg);
+  auto msg = pub_planning_velocity_->borrow_loaned_message();
+  msg->stamp = now();
+  msg->max_velocity = velocity;
+  pub_planning_velocity_->publish(std::move(msg));
 }
 
 }  // namespace internal_api

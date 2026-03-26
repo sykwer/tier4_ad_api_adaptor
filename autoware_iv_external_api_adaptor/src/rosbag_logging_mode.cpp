@@ -33,10 +33,11 @@ RosbagLoggingMode::RosbagLoggingMode(const rclcpp::NodeOptions & options)
   cli_set_rosbag_logging_mode_ =
     proxy.create_client<tier4_external_api_msgs::srv::SetRosbagLoggingMode>(
       "/api/autoware/set/rosbag_logging_mode", rmw_qos_profile_services_default);
-  pub_get_rosbag_logging_mode_ = create_publisher<tier4_external_api_msgs::msg::RosbagLoggingMode>(
-    "/api/external/get/rosbag_logging_mode", rclcpp::QoS(1));
+  pub_get_rosbag_logging_mode_ =
+    this->create_publisher<tier4_external_api_msgs::msg::RosbagLoggingMode>(
+      "/api/external/get/rosbag_logging_mode", rclcpp::QoS(1));
   sub_get_rosbag_logging_mode_ =
-    create_subscription<tier4_external_api_msgs::msg::RosbagLoggingMode>(
+    this->create_subscription<tier4_external_api_msgs::msg::RosbagLoggingMode>(
       "/api/autoware/get/rosbag_logging_mode", rclcpp::QoS(1),
       std::bind(&RosbagLoggingMode::onRosbagLoggingMode, this, _1));
 }
@@ -60,9 +61,11 @@ void RosbagLoggingMode::setRosbagLoggingMode(
 }
 
 void RosbagLoggingMode::onRosbagLoggingMode(
-  const tier4_external_api_msgs::msg::RosbagLoggingMode::ConstSharedPtr message)
+  const agnocast::ipc_shared_ptr<const tier4_external_api_msgs::msg::RosbagLoggingMode> & message)
 {
-  pub_get_rosbag_logging_mode_->publish(*message);
+  auto loaned = pub_get_rosbag_logging_mode_->borrow_loaned_message();
+  *loaned = *message;
+  pub_get_rosbag_logging_mode_->publish(std::move(loaned));
 }
 
 }  // namespace external_api

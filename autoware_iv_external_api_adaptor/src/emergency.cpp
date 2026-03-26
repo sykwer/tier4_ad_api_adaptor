@@ -31,10 +31,11 @@ Emergency::Emergency(const rclcpp::NodeOptions & options) : Node("external_api_e
     rmw_qos_profile_services_default, group_);
   cli_ = proxy.create_client<tier4_external_api_msgs::srv::SetEmergency>(
     "/api/autoware/set/emergency", rmw_qos_profile_services_default);
-  pub_emergency_ = create_publisher<tier4_external_api_msgs::msg::Emergency>(
+  pub_emergency_ = this->create_publisher<tier4_external_api_msgs::msg::Emergency>(
     "/api/external/get/emergency", rclcpp::QoS(1));
-  sub_emergency_ = create_subscription<tier4_external_api_msgs::msg::Emergency>(
-    "/api/autoware/get/emergency", rclcpp::QoS(1), std::bind(&Emergency::getEmergency, this, _1));
+  sub_emergency_ = this->create_subscription<tier4_external_api_msgs::msg::Emergency>(
+    "/api/autoware/get/emergency", rclcpp::QoS(1),
+    std::bind(&Emergency::getEmergency, this, _1));
 }
 
 void Emergency::setEmergency(
@@ -49,9 +50,12 @@ void Emergency::setEmergency(
   response->status = resp->status;
 }
 
-void Emergency::getEmergency(const tier4_external_api_msgs::msg::Emergency::SharedPtr message)
+void Emergency::getEmergency(
+  const agnocast::ipc_shared_ptr<const tier4_external_api_msgs::msg::Emergency> & message)
 {
-  pub_emergency_->publish(*message);
+  auto loaned = pub_emergency_->borrow_loaned_message();
+  *loaned = *message;
+  pub_emergency_->publish(std::move(loaned));
 }
 
 }  // namespace external_api

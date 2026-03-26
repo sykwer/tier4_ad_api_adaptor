@@ -1,0 +1,17 @@
+<launch>
+  <group>
+    <push-ros-namespace namespace="internal"/>
+
+    <node pkg="autoware_iv_internal_api_adaptor" exec="iv_msgs_node" name="iv_msgs" namespace="">
+      <env name="LD_PRELOAD" value="libagnocast_heaphook.so:$(env LD_PRELOAD '')"/>
+    </node>
+
+    <node pkg="autoware_iv_internal_api_adaptor" exec="operator_node" name="operator" namespace="">
+      <env name="LD_PRELOAD" value="libagnocast_heaphook.so:$(env LD_PRELOAD '')"/>
+    </node>
+
+    <node pkg="autoware_iv_internal_api_adaptor" exec="velocity_node" name="velocity" namespace="">
+      <env name="LD_PRELOAD" value="libagnocast_heaphook.so:$(env LD_PRELOAD '')"/>
+    </node>
+  </group>
+</launch>

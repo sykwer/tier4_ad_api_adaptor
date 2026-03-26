@@ -31,7 +31,8 @@ LocalizationScore::LocalizationScore(const rclcpp::NodeOptions & options)
 
   // Publisher
   pub_localization_scores_ =
-    this->create_publisher<LocalizationScoreArray>("/api/external/get/localization_scores", 1);
+    this->create_publisher<LocalizationScoreArray>(
+      "/api/external/get/localization_scores", 1);
 
   // Subscriber
   sub_transform_probability_ = this->create_subscription<Float32Stamped>(
@@ -45,15 +46,17 @@ LocalizationScore::LocalizationScore(const rclcpp::NodeOptions & options)
   auto timer_callback = std::bind(&LocalizationScore::callbackTimer, this);
   auto period = std::chrono::duration_cast<std::chrono::nanoseconds>(
     std::chrono::duration<double>(1.0 / status_pub_hz_));
-  timer_ = rclcpp::create_timer(this, get_clock(), period, std::move(timer_callback));
+  timer_ = this->create_timer(period, std::move(timer_callback));
 }
 
-void LocalizationScore::callbackTpScore(const Float32Stamped::ConstSharedPtr msg_ptr)
+void LocalizationScore::callbackTpScore(
+  const agnocast::ipc_shared_ptr<const Float32Stamped> & msg_ptr)
 {
   is_tp_received_ = true;
   score_tp_.value = msg_ptr->data;
 }
-void LocalizationScore::callbackNvtlScore(const Float32Stamped::ConstSharedPtr msg_ptr)
+void LocalizationScore::callbackNvtlScore(
+  const agnocast::ipc_shared_ptr<const Float32Stamped> & msg_ptr)
 {
   is_nvtl_received_ = true;
   score_nvtl_.value = msg_ptr->data;
@@ -74,7 +77,9 @@ void LocalizationScore::callbackTimer()
   }
 
   if (!localization_scores_msg.values.empty()) {
-    pub_localization_scores_->publish(localization_scores_msg);
+    auto loaned = pub_localization_scores_->borrow_loaned_message();
+    *loaned = localization_scores_msg;
+    pub_localization_scores_->publish(std::move(loaned));
   }
 }
 
